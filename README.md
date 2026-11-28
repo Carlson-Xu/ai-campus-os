@@ -1,5 +1,7 @@
 # AI Campus OS
 
+> **微信原生版：** [项目文档](wechat-native/README.md) · [从零导入与测试](wechat-native/docs/TESTING.md)。下方保留早期网页版本记录。
+
 面向大学生的个人学习工作台：把课程、通知和待办整理成可确认、可执行、可追踪的学习计划。
 
 产品依据：[开发蓝图 v1.1](./AI_Campus_OS_Blueprint_v1.md)。
