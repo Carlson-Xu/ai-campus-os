@@ -133,3 +133,29 @@ test('changing source or live evidence prevents stale sends or rendering',async 
   page.onHide();resolveModel({result:{data:{items:[]}}});await third
   assert.equal(page.data.summaryNote,'');assert.equal(page.data.busy,false)
 })
+
+test('switching course sections invalidates pending summary consent and late responses',async t=>{
+  const {page,calls}=pageFor(t,fixture())
+  page.chooseType(click('summary'))
+  assert.equal(page.data.type,'summary')
+  let consent
+  wx.showModal=o=>{consent=o.success}
+  const waiting=page.generate()
+  page.chooseType(click('file'))
+  consent({confirm:true});await waiting
+  assert.equal(calls.length,0)
+  assert.equal(page.data.busy,false)
+  assert.ok(page.data.entries.every(row=>row.tab==='file'))
+
+  page.chooseType(click('summary'))
+  let resolveModel
+  wx.cloud.callFunction=()=>new Promise(resolve=>{resolveModel=resolve})
+  const running=page.generate()
+  consent({confirm:true});await Promise.resolve()
+  page.chooseType(click('notice'))
+  resolveModel({result:{data:{items:[]}}});await running
+  assert.equal(page.data.type,'notice')
+  assert.deepEqual(page.data.answers,[])
+  assert.equal(page.data.summaryNote,'')
+  assert.equal(page.data.busy,false)
+})

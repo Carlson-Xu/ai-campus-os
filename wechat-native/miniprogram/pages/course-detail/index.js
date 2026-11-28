@@ -7,14 +7,14 @@ const {categoryNames} = require('../../core/notices')
 
 const weekdays = ['周一','周二','周三','周四','周五','周六','周日']
 const frequency = {all:'每周', odd:'单周', even:'双周'}
-const types = [{id:'',label:'全部'},{id:'notice',label:'通知'},{id:'file',label:'资料'}]
+const types = [{id:'notice',label:'通知'},{id:'file',label:'资料'},{id:'summary',label:'AI 总结'}]
 const blank = () => ({course:null,tasks:[],files:[],notices:[],changes:[],entries:[],sourceOptions:[summary.SOURCE_ALL],sourceIndex:0,sameName:false,error:''})
 const results = () => ({answers:[],summaryNote:'',citation:null})
 const target = e => e.currentTarget.dataset
 const sendConsent = content => new Promise((resolve,reject) => wx.showModal({title:'同意本次云摘要？',content,confirmText:'同意发送',success:r=>resolve(r.confirm === true),fail:reject}))
 
 Page({
-  data:{...blank(),...results(),type:'',types,modes:summary.MODES.map(({id,label})=>({id,label})),modeIndex:0,busy:false,enabled:false,scheduleOpen:false},
+  data:{...blank(),...results(),type:'notice',types,modes:summary.MODES.map(({id,label})=>({id,label})),modeIndex:0,busy:false,enabled:false,scheduleOpen:false},
   onLoad(options){this.courseId = (options || {}).id || ''},
   onShow(){this.refresh()},
   onHide(){this.serial = (this.serial || 0) + 1; this.setData({busy:false,citation:null})},
@@ -46,7 +46,7 @@ Page({
   },
   chooseType(e){
     const {id}=target(e)
-    if(types.some(t=>t.id===id)){this.setData({type:id});this.refresh()}
+    if(types.some(t=>t.id===id) && id!==this.data.type){this.clearSummary();this.setData({type:id});this.refresh()}
   },
   chooseMode(e){
     const modeIndex=Number(e.detail.value)

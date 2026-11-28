@@ -1,5 +1,2 @@
-wcc exit=0 inputs=17 bytes=287909 sha256=289a95771156c760669699078b8000b8b00912013a4cb56ef268ed78f484da9a stderr=
-all input path markers present: pages/adaptive/index.wxml, pages/capture/index.wxml, pages/channels/index.wxml, pages/course-detail/index.wxml, pages/courses/index.wxml, pages/files/index.wxml, pages/habit-interview/index.wxml, pages/home/index.wxml, pages/inbox/index.wxml, pages/pdf-import/index.wxml, pages/planner/index.wxml, pages/profile/index.wxml, pages/reminders/index.wxml, pages/review/index.wxml, pages/settings/index.wxml, pages/sync/index.wxml, pages/tasks/index.wxml
-wcsc exit=0 inputs=18 bytes=56657 sha256=90b3703f45a378be3e438b251e2494765d7037c2eed41a5ed45f1830a4984bb4 stderr=
-all input path markers present: app.wxss, pages/adaptive/index.wxss, pages/capture/index.wxss, pages/channels/index.wxss, pages/course-detail/index.wxss, pages/courses/index.wxss, pages/files/index.wxss, pages/habit-interview/index.wxss, pages/home/index.wxss, pages/inbox/index.wxss, pages/pdf-import/index.wxss, pages/planner/index.wxss, pages/profile/index.wxss, pages/reminders/index.wxss, pages/review/index.wxss, pages/settings/index.wxss, pages/sync/index.wxss, pages/tasks/index.wxss
-missing registered inputs: none
+wcc: passed; inputs=17; bytes=289555; sha256=617b66a68298676cecffdd6d2face37875c7eb8b96525adde2035cb259e9e79d
+wcsc: passed; inputs=18; bytes=56657; sha256=6c20f46e9970ad62d0b82eee4648b5772850053c0ffda75ebbe217af6b33ca54

@@ -8,6 +8,7 @@
         <view class="clock">{{item.time}}<text wx:if="{{item.end}}">{{item.end}}</text></view>
         <view class="grow"><view class="label-row"><text class="badge">{{item.label}}</text><text wx:if="{{item.status}}" class="muted">{{item.status}}</text></view><text class="strong">{{item.title}}</text><text wx:if="{{item.meta}}" class="muted block">{{item.meta}}</text></view>
         <button wx:if="{{item.tone==='course'}}" class="link compact" data-id="{{item.courseId}}" bindtap="course">档案 ›</button>
+        <button wx:if="{{item.tone==='deadline'}}" class="link compact" bindtap="task">待办 ›</button>
       </view>
       <view wx:if="{{!timeline.length}}" class="blank">今天还没有课程、已确认的安排或到期任务。</view>
       <button wx:if="{{!hasTerm}}" class="link" data-page="courses" bindtap="open">去课程页设置学期 ›</button>

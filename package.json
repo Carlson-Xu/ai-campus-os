@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:native": "node --test \"wechat-native/tests/*.test.*\""
   },
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"

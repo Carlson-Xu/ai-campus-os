@@ -6,6 +6,8 @@
 
 > **项目状态：可导入的原型，未上架。** 默认不读取真实微信群或学习通，不发送系统推送，也没有公共体验码。没有已验证的线上模型或真机版本。不要把测试数据当作真实课程安排的唯一备份。
 
+当前主导航为 **今日安排 / 待办 / 课程**。课程页包含周课表与课程文件夹；文件夹内部使用 **通知 / 资料 / AI 总结** 分区和来源筛选。详细范围与验收步骤见 [课程工作台说明](docs/COURSE_WORKBENCH.md)。来源标签表示已归档内容的出处，不代表已经接入学习通或群聊监听。
+
 ## 快速开始
 
 ### 1. 下载并打开
@@ -71,7 +73,7 @@
 
 ## 验证与文档
 
-在 `wechat-native` 目录用 Node.js 22 运行 `node --test`。当前功能基线记录为 **148 项自动化测试、17 个原生页面模板预编译通过**；这些检查不等于运行过微信开发者工具、扫码真机或线上模型。参见[实际验收记录](VERIFICATION.md)。
+在仓库根目录运行 `npm run test:native`，或在 `wechat-native` 目录用 Node.js 22 运行 `node --test`。本轮 **149 项原生测试通过**；另用 `miniprogram-compiler@0.2.3` 编译 **17 个 WXML、18 个 WXSS 输入通过**。仓库根目录的 `npm test` 只运行网页 Vitest 测试，避免混用两个执行器。当前未完成新分支的微信开发者工具渲染、扫码真机及真实模型验证。参见[实际验收记录](VERIFICATION.md)。
 
 - **使用者**：[测试手册](docs/TESTING.md) · [学习档案与排程](PERSONAL_ASSISTANT.md) · [复习与资料提醒](STUDY_REMINDERS.md)
 - **部署者**：[模型网关](cloudfunctions/campusAgent/README.md) · [截图识别](CAPTURE.md) · [云快照](cloudfunctions/campusSync/README.md)

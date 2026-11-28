@@ -1,6 +1,6 @@
 <view class="screen">
  <view class="hero"><view class="kicker">CAMPUS / ADAPTIVE</view><view class="title">自适应排程</view><view class="sub">从现在往后排。先保护睡眠、课程和手动安排，再看任务来不来得及。</view></view>
- <view class="card"><view class="step">01 / 方向</view><view class="section">你当下最想做什么？</view>
+ <view class="card"><view class="step">01 / 方向</view><view class="section">今天优先完成什么？</view>
  <picker class="field" range="{{goals}}" value="{{goalIndex}}" bindchange="goal">{{goals[goalIndex]}} ▾</picker>
  <view class="muted">任务估时按尚需分钟计算。过去的计划不代表已完成；可在任务页调整估时或标记完成。</view><view class="label">向后安排多少天？</view><input type="number" value="{{days}}" data-field="days" bindinput="field"/>
  <navigator class="link" url="/pages/profile/index">平时没课做什么？填写或查看学习档案 →</navigator></view>
