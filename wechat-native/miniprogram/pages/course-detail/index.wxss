@@ -1,0 +1,1 @@
+.heading{font-size:32rpx;font-weight:650;margin-bottom:14rpx}.heading .chip{margin-left:8rpx;vertical-align:middle}.time{font-size:30rpx;font-weight:600}.entry{padding:18rpx 0 4rpx;border-top:1rpx solid #e3e8ef;margin-top:12rpx}.entry .ghost{display:inline-block;font-size:26rpx}.preview{white-space:pre-wrap}.hero .title{word-break:break-word}.error{margin-bottom:16rpx}

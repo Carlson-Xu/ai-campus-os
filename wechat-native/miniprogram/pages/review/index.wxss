@@ -1,0 +1,9 @@
+.source,.citation { overflow-wrap: anywhere; word-break: break-all; }
+.note { width: 100%; min-height: 180rpx; box-sizing: border-box; }
+.actions { display:flex; flex-wrap:wrap; gap:16rpx; }
+.actions button { flex:1; margin:0; }
+.citation { margin-top:18rpx; border-left:5rpx solid #387963; padding:8rpx 0 8rpx 20rpx; }
+.citation text,.preview { display:block; white-space:pre-wrap; }
+.preview { max-height:200rpx; overflow:auto; }
+.feedback { position:sticky; bottom:20rpx; padding:14rpx; background:#fff2eb; }
+.card .label { margin-top:16rpx; }

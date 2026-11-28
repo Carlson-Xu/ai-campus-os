@@ -1,0 +1,2 @@
+<view class="screen"><view class="hero"><text class="kicker">CHANNELS / 来源</text><view class="title">通知来源</view><view class="sub">当前仅本机演示可用，无后台监听。</view></view>
+<view wx:if="{{error}}" class="error">{{error}}</view><view wx:for="{{channels}}" wx:key="id" class="card"><view class="heading">{{item.name}}</view><view class="badge">{{item.status}}</view><view class="muted">{{item.detail}}</view><block wx:if="{{item.id === 'local-demo'}}"><view class="result">{{feedback}}</view><button wx:if="{{noticeId}}" class="ghost" bindtap="open">查看演示原文与候选</button></block></view></view>

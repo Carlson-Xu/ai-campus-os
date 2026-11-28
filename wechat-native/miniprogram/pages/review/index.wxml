@@ -1,0 +1,28 @@
+<view class="screen">
+  <view class="hero"><view class="kicker">STUDY DESK · 复习</view><view class="title">带着出处复习</view><view class="sub">以你保存的摘录为依据。本地检索无需联网；模型问答只在你同意后发送摘录，不直接读取 PDF 或课件。</view></view>
+  <view class="card"><view class="section">01　选择来源</view>
+    <picker wx:if="{{files.length}}" range="{{files}}" range-key="name" value="{{idx}}" bindchange="choose"><view class="field source">{{name || '请选择资料'}}　▾</view></picker>
+    <view wx:else class="muted">还没有课程资料。先到「资料」添加文件，再回来摘录。</view>
+    <view wx:if="{{detached}}" class="muted">备份来源：只恢复了摘录，未恢复可打开的附件。</view>
+  </view>
+  <block wx:if="{{fileId}}">
+    <view class="card"><view class="section">02　保存原文摘录</view>
+      <block wx:if="{{canRead}}"><view class="muted">可手动粘贴，或读取本机 UTF-8 TXT（最多 16 KiB），选择一段带行号的原文。</view><button class="ghost" bindtap="loadTxt">读取 TXT</button></block>
+      <view wx:else class="muted">请自行核对原文件，粘贴课件摘录或笔记，并注明页码或位置；本页没有读取附件内容。</view>
+      <block wx:if="{{chunks.length}}"><picker range="{{chunks}}" range-key="label" value="{{chunkIdx}}" bindchange="chooseChunk"><view class="field">{{chunks[chunkIdx].label}}　▾</view></picker><view class="muted preview">{{chunks[chunkIdx].text}}</view><button class="ghost" bindtap="useChunk">填入此段（替换草稿）</button></block>
+      <view class="label">页码或位置</view><input class="field" value="{{page}}" maxlength="40" data-key="page" bindinput="input" placeholder="如：第 12 页、第二章笔记" />
+      <view class="label">原文 / 笔记</view><textarea class="field note" value="{{text}}" maxlength="4000" data-key="text" bindinput="input" placeholder="保留原文表述，每条最多 4000 字" />
+      <button class="btn" bindtap="save">保存摘录</button></view>
+    <view class="card"><view class="section">03　查原文 · 列提纲</view><view class="muted">仅检索当前资料。多个关键词用空格隔开，按命中数排序；留空可列出最近 10 条摘录的提纲。</view><input class="field" value="{{question}}" maxlength="160" data-key="question" bindinput="input" placeholder="如：什么是光合作用？" />
+      <view class="actions"><button class="btn" bindtap="retrieve" data-mode="search">检索原文</button><button class="ghost" bindtap="retrieve" data-mode="outline">整理提纲</button></view>
+      <view class="label">可选模型 · 基于摘录</view><view class="muted">{{enabled ? '回答附逐字引用和摘录位置；请对照原文判断结论。' : '未配置模型：上方为离线检索与引用提纲，不生成模型答案。'}}</view>
+      <view wx:if="{{enabled}}" class="actions"><button class="ghost" disabled="{{busy}}" bindtap="ask" data-mode="qa">模型问答</button><button class="ghost" disabled="{{busy}}" bindtap="ask" data-mode="outline">模型提纲</button></view><view wx:if="{{busy}}" class="muted">等待授权或模型响应…</view>
+      <block wx:if="{{mode === 'model'}}"><view wx:if="{{!answers.length}}" class="muted">已有摘录不足以回答，无法确定。请补充原文。</view><view wx:for="{{answers}}" wx:key="index" class="citation"><text selectable="true">{{item.answer}}</text><view class="label">{{item.name}} · {{item.page}} · {{item.excerptId}}</view><text selectable="true">“{{item.quote}}”</text></view></block>
+      <button class="ghost" bindtap="openReminders">从这份资料提取提醒 →</button>
+      <block wx:if="{{mode === 'search'}}"><view class="label">本地命中 · {{hits.length}} 条</view><view wx:if="{{!hits.length}}" class="muted">没有匹配的摘录。试试较短的原文关键词。</view><view wx:for="{{hits}}" wx:key="id" class="citation"><view class="label">{{item.name}} · {{item.page}}</view><text selectable="true">{{item.text}}</text></view></block>
+      <block wx:if="{{mode === 'outline'}}"><view class="label">引用提纲 · 最多 10 项</view><view wx:if="{{!outline.length}}" class="muted">暂无可引用的摘录；请先添加摘录或更换关键词。</view><view wx:for="{{outline}}" wx:key="id" class="citation"><view class="label">{{item.heading}}</view><text selectable="true">“{{item.text}}”</text><view class="muted">出处：{{item.name}} · {{item.page}}</view></view></block>
+    </view>
+    <view class="card"><view class="section">已保存 · {{entries.length}}</view><view wx:if="{{!entries.length}}" class="muted">本资料还没有摘录。</view><view wx:for="{{entries}}" wx:key="id" class="citation"><view class="label">{{item.page}}</view><text selectable="true">{{item.text}}</text><button class="ghost" size="mini" bindtap="remove" data-id="{{item.id}}">删除摘录</button></view></view>
+  </block>
+  <view wx:if="{{error}}" class="error feedback">{{error}}</view>
+</view>

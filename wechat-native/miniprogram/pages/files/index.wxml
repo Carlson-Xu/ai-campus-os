@@ -1,0 +1,13 @@
+<view class="screen">
+  <view class="hero"><view class="kicker">COURSE LIBRARY</view><view class="title">课程资料</view><view class="sub">把会话中的课件留在本机，按课程和任务归档。</view></view>
+  <view class="card"><view class="section">导入到本机</view><view class="muted">{{count}} 份资料 · 已用 {{total}} / 60 MiB</view>
+    <view class="label">所属课程</view><picker range="{{courses}}" range-key="name" value="{{ci}}" bindchange="course"><view class="field">{{courses[ci].name}} ▾</view></picker>
+    <view class="label">关联任务</view><picker range="{{tasks}}" range-key="name" value="{{ti}}" bindchange="task"><view class="field">{{tasks[ti].name}} ▾</view></picker>
+    <button class="btn" loading="{{busy}}" disabled="{{busy}}" bindtap="add">从微信会话选择文件</button><view class="muted">单份最多 15 MiB。清除小程序数据可能丢失文件，请另存原件。</view>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{info}}" class="card muted">{{info}}</view>
+  <view class="card"><view class="row"><view class="section">我的资料</view><button size="mini" class="ghost" bindtap="review">复习助手</button></view><input class="field" placeholder="按资料名称搜索" maxlength="200" value="{{q}}" bindinput="query"/>
+    <view wx:if="{{!rows.length}}" class="muted empty">{{q ? '没有找到匹配的资料，试试其他名称。' : '资料架还是空的，从微信会话添加第一份资料吧。'}}</view>
+    <view wx:for="{{rows}}" wx:key="id" class="material"><view class="file-name">{{item.name}}</view><view class="muted">{{item.course}} · {{item.task}} · {{item.sizeText}}</view><view class="actions"><button class="ghost" size="mini" data-id="{{item.id}}" bindtap="open">打开预览</button><button wx:if="{{item.indexable}}" disabled="{{extracting}}" class="ghost" size="mini" data-id="{{item.id}}" bindtap="extract">提取原文</button><button class="ghost" size="mini" data-id="{{item.id}}" bindtap="review">复习 · {{item.sections}} 段</button><button class="ghost" size="mini" data-id="{{item.id}}" bindtap="reminders">从资料设提醒</button><button class="ghost" size="mini" data-id="{{item.id}}" bindtap="remove">删除</button></view></view>
+  </view>
+</view>

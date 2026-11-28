@@ -1,0 +1,19 @@
+<view class="screen">
+  <view class="hero"><text class="kicker">学习档案 · 习惯整理</text><text class="title">说说你的习惯</text><text class="sub">告诉档案什么时候适合学习、什么时候想留给自己。</text></view>
+  <view class="card"><text class="label">我的叙述</text><textarea maxlength="2000" value="{{narrative}}" bindinput="changeNarrative" placeholder="例如：周三晚上七点到八点跑步，上午适合背单词"/><text class="muted">只发送此框原文给已配置的模型，不发送现有档案。建议不改变课程、急事或已有计划。</text>
+    <button class="btn" bindtap="propose" disabled="{{!online || loading || !narrative}}" loading="{{loading}}">发送本段给模型整理</button>
+    <view wx:if="{{!online}}" class="muted">模型未启用；仍可离线记录。</view>
+    <button class="ghost" bindtap="original" disabled="{{!narrative}}">仅保留原话 · 本地预览</button>
+  </view>
+  <view wx:if="{{error}}" class="error">{{error}}</view><view wx:if="{{message}}" class="muted feedback">{{message}}</view>
+  <view wx:for="{{items}}" wx:key="id" class="card">
+    <view class="row"><text class="chip">{{item.kind==='busy'?'避开时段':item.kind==='preference'?'文字偏好':'原话笔记'}}</text><text class="label">建议 {{index+1}}</text></view>
+    <view class="quote">“{{item.quote}}”</view>
+    <block wx:if="{{item.status==='pending'}}">
+      <block wx:if="{{item.source==='model'}}"><text class="label">修订说明</text><input maxlength="100" value="{{item.title}}" data-id="{{item.id}}" bindinput="revise"/></block>
+      <view wx:if="{{item.kind==='busy'}}" class="muted">确认将每周重复避开该时段。如果不是每周，可只保留文字或修改上方原话再整理。</view><button wx:if="{{item.kind==='busy'}}" class="ghost" data-id="{{item.id}}" bindtap="toNote">改为文字，不生成时段</button>
+      <text class="label">将追加到 Markdown</text><view class="md">{{item.md || item.issue}}</view>
+      <view class="row"><button class="btn" disabled="{{!!item.issue}}" data-id="{{item.id}}" bindtap="confirm">确认此项</button><button class="ghost" data-id="{{item.id}}" bindtap="reject">拒绝，不写入</button></view>
+    </block><text wx:else class="muted">{{item.status==='saved'?'已写入学习档案':'已拒绝，未写入'}}</text>
+  </view>
+</view>

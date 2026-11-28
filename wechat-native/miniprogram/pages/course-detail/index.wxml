@@ -1,0 +1,23 @@
+<view class="screen">
+  <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+  <block wx:if="{{course}}">
+    <view class="hero"><text class="kicker">课程档案</text><text class="title">{{course.name}}</text><text class="sub" wx:if="{{course.teacher}}">授课教师：{{course.teacher}}</text></view>
+    <view class="card">
+      <view class="heading">上课规则</view><view class="time">{{course.time}}</view><view class="muted">{{course.rule}}</view>
+      <view class="muted">地点：{{course.location || '未填写'}}</view>
+      <view class="entry" wx:for="{{changes}}" wx:key="id"><text class="label">{{item.date}}</text><view>{{item.detail}}</view></view>
+    </view>
+    <view class="card"><view class="heading">课程任务 <text class="chip">{{tasks.length}}</text></view>
+      <view wx:if="{{!tasks.length}}" class="muted">暂无关联任务。</view>
+      <view class="entry" wx:for="{{tasks}}" wx:key="id"><view class="label">{{item.title}}</view><view class="muted">{{item.done ? '已完成' : '待完成'}} · {{item.due || '未设截止时间'}}</view></view>
+    </view>
+    <view class="card"><view class="heading">关联资料 <text class="chip">{{files.length}}</text></view>
+      <view wx:if="{{!files.length}}" class="muted">本课程及其任务尚无关联资料。</view>
+      <view class="entry" wx:for="{{files}}" wx:key="id"><view class="label">{{item.name}}</view><view wx:if="{{item.detached}}" class="muted">仅有索引，原件未迁移</view><button wx:else class="ghost" bindtap="openFile" data-id="{{item.id}}">打开资料</button></view>
+    </view>
+    <view class="card"><view class="heading">原通知 <text class="chip">{{notices.length}}</text></view>
+      <view wx:if="{{!notices.length}}" class="muted">暂无可追溯的原通知。</view>
+      <view class="entry" wx:for="{{notices}}" wx:key="id"><view class="muted">{{item.category}}{{item.demo ? ' · 本地演示源' : ''}}</view><view class="preview">{{item.preview}}</view><button class="ghost" bindtap="openNotice" data-id="{{item.id}}">查看通知原文</button></view>
+    </view>
+  </block>
+</view>

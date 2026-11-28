@@ -1,0 +1,27 @@
+<view class="screen">
+  <view class="hero"><view class="kicker">STUDY DESK · 资料提醒</view><view class="title">把原文里的待办记下来</view><view class="sub">候选不会自动保存。确认后只在打开小程序时显示，没有系统推送。</view></view>
+  <view class="card"><view class="section">01　选资料，找行动线索</view>
+    <picker wx:if="{{files.length}}" range="{{files}}" range-key="name" value="{{idx}}" bindchange="choose"><view class="field">{{idx >= 0 ? files[idx].name : '请选择资料'}}　▾</view></picker>
+    <view wx:else class="muted">请先到资料库添加课程资料。</view>
+    <block wx:if="{{fileId}}"><view class="muted">已保存 {{entries}} 条摘录。每次分析最多 12 条、8000 字，不扫描附件。</view>
+      <button wx:if="{{!entries}}" class="ghost" bindtap="openReview">去保存带位置的摘录</button>
+      <block wx:else><view class="actions"><button class="btn" disabled="{{busy}}" data-mode="local" bindtap="extract">离线规则提取</button><button wx:if="{{enabled}}" class="ghost" disabled="{{busy}}" data-mode="model" bindtap="extract">模型提取</button></view>
+      <view class="muted">{{enabled ? '模型提取前将询问是否发送摘录。' : '未配置模型。离线规则仅匹配提交、截止、报名等原文线索。'}}</view></block>
+    </block><view wx:if="{{busy}}" class="muted">等待授权或模型响应…</view>
+  </view>
+  <view wx:if="{{message}}" class="card muted">{{message}}</view>
+  <view class="card" wx:for="{{candidates}}" wx:key="index"><view class="section">候选 {{index+1}} · 尚未保存</view>
+    <view class="label">原文证据 · {{item.name}} · {{item.page}} · {{item.excerptId}}</view><text class="quote" selectable="true">“{{item.quote}}”</text>
+    <view class="label">标题（可改写）</view><input class="field" maxlength="120" value="{{item.title}}" data-i="{{index}}" data-key="title" bindinput="edit" />
+    <view class="label">哪一天提醒？</view><picker mode="date" value="{{item.date}}" data-i="{{index}}" data-key="date" bindchange="edit"><view class="field">{{item.date || '原文日期无法确定，点选具体日期'}}　▾</view></picker>
+    <view class="label">是否全天？ <switch checked="{{item.allDay}}" data-i="{{index}}" data-key="allDay" bindchange="edit" /></view>
+    <picker wx:if="{{!item.allDay}}" mode="time" value="{{item.time}}" data-i="{{index}}" data-key="time" bindchange="edit"><view class="field">{{item.time || '请点选具体时间，或选择全天'}}　▾</view></picker>
+    <button class="btn" bindtap="confirm" data-i="{{index}}">核对并保存这条提醒</button>
+  </view>
+  <view wx:if="{{error}}" class="error feedback">{{error}}</view>
+  <view class="card"><view class="section">已确认的提醒 · {{saved.length}}</view><view wx:if="{{!saved.length}}" class="muted">暂无提醒。</view>
+    <view class="row" wx:for="{{saved}}" wx:key="id"><view class="label">{{item.title}}</view><view>{{item.date}} · {{item.time || '全天'}} · {{item.status === 'pending' ? '待处理' : item.status === 'done' ? '已完成' : '已取消'}}</view>
+      <view class="muted">确认时摘录 · {{item.page}}：{{item.quote}}</view><view wx:if="{{item.status === 'pending'}}" class="actions"><button class="ghost" size="mini" data-status="done" data-id="{{item.id}}" bindtap="transition">标为完成</button><button class="ghost" size="mini" data-status="cancelled" data-id="{{item.id}}" bindtap="transition">取消提醒</button></view>
+    </view>
+  </view>
+</view>

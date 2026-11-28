@@ -1,0 +1,13 @@
+<view class="screen">
+  <view class="hero"><view class="kicker">CAMPUS / IMPORT</view><view class="title">从 PDF 导入课表</view><view class="sub">选择文件 → 核对候选 → 写入我的课表</view></view>
+  <view class="card"><view class="label">选择可复制文字的 PDF</view><view class="muted">最多 8 页、64 KiB。支持逐行清单和带框线的星期表格。扫描件暂无 OCR，不会生成推测课程。</view><button class="btn" loading="{{busy}}" disabled="{{busy}}" bindtap="choose">{{busy?'正在提取文字…':'从微信聊天选择 PDF'}}</button></view>
+  <view wx:if="{{summary}}" class="card">{{summary}}</view>
+  <view class="card" wx:for="{{rows}}" wx:key="key"><view class="kicker">候选 {{index+1}} · 第 {{item.page}} 页</view><view class="evidence">{{item.source}}</view>
+    <view class="label">课程名</view><input class="field" value="{{item.name}}" data-i="{{index}}" data-k="name" bindinput="edit"/>
+    <view class="pair"><picker class="field" range="{{days}}" value="{{item.weekday-1}}" data-i="{{index}}" data-k="weekday" bindchange="edit">{{days[item.weekday-1]}} ▾</picker><picker class="field" range="{{parities}}" value="{{item.parityIndex}}" data-i="{{index}}" data-k="parity" bindchange="edit">{{parities[item.parityIndex]}} ▾</picker></view>
+    <view class="pair"><picker class="field" mode="time" value="{{item.start}}" data-i="{{index}}" data-k="start" bindchange="edit">上课 {{item.start || '待补'}}</picker><picker class="field" mode="time" value="{{item.end}}" data-i="{{index}}" data-k="end" bindchange="edit">下课 {{item.end || '待补'}}</picker></view>
+    <view class="pair"><view><view class="label">起始周</view><input class="field" type="number" value="{{item.from}}" data-i="{{index}}" data-k="from" bindinput="edit"/></view><view><view class="label">结束周</view><input class="field" type="number" value="{{item.to}}" data-i="{{index}}" data-k="to" bindinput="edit"/></view></view>
+    <view class="pair"><view><view class="label">教室</view><input class="field" value="{{item.location}}" data-i="{{index}}" data-k="location" bindinput="edit"/></view><view><view class="label">教师</view><input class="field" value="{{item.teacher}}" data-i="{{index}}" data-k="teacher" bindinput="edit"/></view></view>
+    <view class="row"><text>已核对，加入本次导入</text><switch checked="{{item.selected}}" data-i="{{index}}" bindchange="select"/></view></view>
+  <view wx:if="{{error}}" class="error" role="alert">{{error}}</view><button wx:if="{{rows.length}}" class="btn" bindtap="save">确认批量写入已核对课程</button>
+</view>

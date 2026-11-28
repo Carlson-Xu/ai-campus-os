@@ -1,0 +1,26 @@
+<view class="screen">
+  <view class="hero"><text class="kicker">TASKS / 任务</text><view class="title">任务清单</view><view class="sub">把要做的事，安排到具体的一分钟。</view></view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{editing}}" class="card">
+    <view class="section">{{editId ? '编辑任务' : '新建任务'}}</view>
+    <view class="label">任务标题</view><input class="field" maxlength="-1" data-key="title" value="{{form.title}}" bindinput="field" placeholder="如：提交课程报告" />
+    <view class="label">截止时间 · 可留空</view><view class="actions"><picker mode="date" start="1900-01-01" end="2199-12-31" value="{{form.date}}" data-key="date" bindchange="field"><view class="chip">{{form.date || '选择日期'}}</view></picker><picker mode="time" value="{{form.time}}" data-key="time" bindchange="field"><view class="chip">{{form.time || '选择时间'}}</view></picker><button size="mini" class="ghost" bindtap="clearDue">清除</button></view>
+    <view class="label">关联课程</view><picker range="{{courseNames}}" bindchange="course"><view class="field">{{courseName}} ▾</view></picker>
+    <view class="label">优先级</view><picker range="{{priorityLabels}}" bindchange="priority"><view class="field">{{priorityLabel}} ▾</view></picker>
+    <view class="label">预计耗时（分钟）</view><input class="field" type="number" data-key="minutes" value="{{form.minutes}}" bindinput="field" placeholder="未估算可留空" />
+    <view class="label">备注</view><textarea class="field memo" maxlength="-1" data-key="notes" value="{{form.notes}}" bindinput="field" placeholder="补充说明（可选）" />
+    <view class="actions"><button class="btn" bindtap="save">保存任务</button><button class="ghost" bindtap="close">取消</button></view>
+  </view>
+  <block wx:else>
+    <button class="btn new" bindtap="open">＋ 新建任务</button>
+    <view class="actions filters"><view wx:for="{{filters}}" wx:key="key" data-key="{{item.key}}" bindtap="setStatus" class="chip {{status === item.key ? 'chosen' : ''}}">{{item.name}}</view><picker range="{{filterNames}}" bindchange="filter"><view class="chip">{{filterName}} ▾</view></picker></view>
+    <button wx:if="{{canUndo}}" class="ghost" bindtap="undo">撤销最近一次删除</button>
+    <view wx:if="{{!tasks.length}}" class="card muted">此筛选下没有任务。</view>
+    <view class="card" wx:for="{{tasks}}" wx:key="id">
+      <view class="label {{item.done ? 'finished' : ''}}">{{item.title}}</view><view class="muted">{{item.courseName}} · {{item.priorityName}}优先级 · {{item.minutes ? item.minutes + ' 分钟' : '未估时'}}</view><view class="muted">截止：{{item.dueText || '未指定'}}</view><view wx:if="{{item.notes}}" class="note">{{item.notes}}</view>
+      <button wx:if="{{!item.done}}" size="mini" class="ghost" data-id="{{item.id}}" bindtap="analyze">分析这项任务</button>
+      <view wx:if="{{advice && advice.id===item.id}}" class="entry"><view class="section">{{advice.origin}} · 建议预览</view><view class="note">{{advice.summary}}</view><view wx:for="{{advice.steps}}" wx:for-item="step" wx:key="*this" class="muted">{{index+1}}. {{step}}</view><view class="label">应用后：优先级改为{{advice.priorityLabel}}，建议追加到备注</view><view wx:if="{{!agentEnabled}}" class="muted">云端分析未启用，以上为本地规则，不是模型输出。</view><button wx:if="{{agentEnabled && advice.origin==='本地规则'}}" class="ghost" loading="{{analyzing}}" disabled="{{analyzing}}" bindtap="cloudAnalyze">请云端 AI 分析</button><view wx:if="{{analysisNote}}" class="note">{{analysisNote}}</view><view class="actions"><button class="btn" disabled="{{analyzing}}" bindtap="applyAdvice">确认应用建议</button><button class="ghost" bindtap="cancelAdvice">放弃</button></view></view>
+      <view class="actions"><button size="mini" class="ghost" data-id="{{item.id}}" bindtap="toggle">{{item.done ? '恢复待办' : '标为完成'}}</button><button size="mini" class="ghost" data-id="{{item.id}}" bindtap="open">编辑</button><button wx:if="{{item.sourceId}}" size="mini" class="ghost" data-id="{{item.sourceId}}" bindtap="source">查看原文</button><button size="mini" class="ghost" data-id="{{item.id}}" bindtap="remove">删除</button></view>
+    </view>
+  </block>
+</view>

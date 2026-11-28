@@ -1,0 +1,20 @@
+<view class="screen">
+  <view class="hero"><text class="kicker">学习档案 · 本机</text><text class="title">我的学习习惯</text><text class="sub">这份 Markdown 由你保管。切换模型不会清空它，保存也不会发给模型。云端使用需要另行授权。</text></view>
+  <view wx:if="{{message}}" class="notice">{{message}}</view>
+  <view class="card"><text class="heading">什么时候适合学习？</text><text class="muted">偏好是建议；禁止是不能排学习的时间，两者冲突时禁止优先。</text>
+    <picker range="{{kinds}}" value="{{kind}}" bindchange="select" data-key="kind"><view class="field">{{kinds[kind]}} ▾</view></picker>
+    <picker range="{{periods}}" value="{{period}}" bindchange="select" data-key="period"><view class="field">重复日期：{{periods[period]}} ▾</view></picker>
+    <view class="row"><picker mode="time" value="{{start}}" bindchange="select" data-key="start"><view class="field">开始 {{start}}</view></picker><picker mode="time" value="{{end}}" bindchange="select" data-key="end"><view class="field">结束 {{end}}</view></picker></view>
+    <button class="ghost" disabled="{{broken}}" bindtap="addRule">加入草稿</button>
+    <text class="heading second">平时怎样学更舒服？</text><input value="{{habit}}" data-key="habit" bindinput="select" maxlength="200" placeholder="例如：读完一节后，先合书回忆三分钟"/><button class="ghost" disabled="{{broken}}" bindtap="addHabit">加入日常习惯</button>
+    <button class="ghost" disabled="{{broken}}" bindtap="interview">用访谈整理自然语言习惯</button>
+  </view>
+  <view class="card"><text class="heading">Markdown 原文{{dirty ? ' · 未保存' : ''}}</text><text class="muted">可自由增删。独占一行的「- 禁止：工作日 12:00-13:00」会成为规则；可写「周一、周三」。跨午夜请拆为两条。自由文本不作为指令执行。</text>
+    <textarea class="editor" disabled="{{broken}}" value="{{text}}" bindinput="edit" maxlength="12000" placeholder="# 我的学习习惯"/><text class="muted">{{text.length}} / 12000 · {{stats}}</text>
+    <view class="row"><button class="btn" bindtap="save" disabled="{{broken || !dirty}}">保存到本机</button><button class="ghost" bindtap="reload">重新载入</button></view>
+  </view>
+  <view class="card"><text class="heading">文件与剪贴板</text><text class="muted">导出的是当前草稿原文。导入先预览，不会直接覆盖本机档案。</text>
+    <view class="row"><button class="ghost" bindtap="choose" disabled="{{busy || broken}}">选择文件预览</button><button class="ghost" bindtap="exportFile" disabled="{{busy || broken}}">导出 .md 文件</button><button class="ghost" bindtap="copy" disabled="{{broken}}">复制 Markdown</button></view>
+    <view wx:if="{{pending !== null}}" class="import"><text class="heading">导入预览 · {{pendingName}}</text><text class="muted">{{pending.length}} 字符 · {{pendingStats}}</text><text class="raw" selectable="true">{{pending || '（空文件，将清空草稿）'}}</text><button class="btn" bindtap="accept">用此文件替换草稿</button><button class="ghost" bindtap="cancel">取消导入</button></view>
+  </view>
+</view>

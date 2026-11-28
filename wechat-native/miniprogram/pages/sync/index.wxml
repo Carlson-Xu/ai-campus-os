@@ -1,0 +1,13 @@
+<view class="screen">
+  <view class="hero"><text class="kicker">数据管理</text><text class="title">云端快照</text><text class="sub">同一微信账户可在另一台设备手动还原。不会在后台上传，也不会自动合并。</text></view>
+  <view class="card"><text class="label">快照范围</text><view class="muted">包含课程、任务、通知文字（含已确认保存的截图识别文字）、计划和设置。不包含资料文件、摘录、从摘录创建的复习提醒、截图或设备路径。还原后不会找回截图。</view></view>
+  <view wx:if="{{!ready}}" class="card"><text class="label">云同步不可用</text><view class="muted">未连接微信云环境。本机学习记录、资料和本地备份仍可正常使用。</view></view>
+  <view wx:else class="card"><text class="label">当前账户</text>
+    <view wx:if="{{known}}" class="status">{{exists ? '已有快照' : '暂无快照'}} · 版本 {{version}}</view><view wx:else class="muted">先检查云端是否有快照，再选择操作。</view>
+    <button class="ghost" bindtap="refresh" disabled="{{busy}}">刷新云端状态</button>
+    <button class="btn" bindtap="upload" disabled="{{busy || !known}}">上传本机快照</button>
+    <button class="ghost" bindtap="restore" disabled="{{busy || !known || !exists}}">从快照还原本机</button>
+    <button class="danger" bindtap="remove" disabled="{{busy || !known || !exists}}">删除云端快照</button>
+  </view>
+  <view wx:if="{{busy}}" class="muted">操作中…</view><view wx:if="{{message}}" class="card" role="status">{{message}}</view>
+</view>

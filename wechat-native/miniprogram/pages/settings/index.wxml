@@ -1,0 +1,15 @@
+<view class="settings">
+  <view class="eyebrow">个人空间 / 设置</view><view class="heading">本机数据与偏好</view><view class="sub">{{summary}}</view>
+  <view class="panel"><view class="title">我的学习档案</view><view class="hint">在本机维护 Markdown 习惯笔记，自己决定什么能参与排程、什么能发送给模型。</view><button disabled="{{broken || busy}}" bindtap="profile">打开学习档案</button></view>
+  <view class="panel pref"><view><view class="title">学习提醒</view><view class="hint">用于应用内提醒，不申请微信推送权限。</view></view><switch checked="{{reminders}}" disabled="{{broken || busy}}" bindchange="toggle" color="#207368" aria-label="学习提醒" /></view>
+  <view class="panel"><view class="title">学习记录备份</view><view class="hint">包含课表、任务、计划块、通知原文、摘录和偏好。原始附件及截图不随包迁移。导入覆盖记录，不合并；已有附件保留，但解除课程和任务关联。</view><view class="hint">恢复后的摘录以独立来源显示，可复习原文，不会绑定到同名文件。</view>
+    <view wx:if="{{broken}}" class="warning">记录损坏时不会自动重置。请先导出原始文本以供排查，再确认清除。原始文本可能包含设备路径，不能直接导入。</view>
+    <button class="primary" disabled="{{busy}}" bindtap="exportData">{{broken ? '导出损坏记录原文' : '导出学习记录'}}</button>
+    <button disabled="{{broken || busy}}" bindtap="choose">从微信会话选择备份</button><button class="textbtn" disabled="{{broken || busy}}" bindtap="paste">手动粘贴备份文本</button>
+    <block wx:if="{{mode === 'paste'}}"><textarea placeholder="粘贴完整 JSON" maxlength="-1" bindinput="inputText" disabled="{{busy}}"/><button disabled="{{busy}}" bindtap="checkPaste">校验并预览覆盖</button></block>
+    <block wx:if="{{mode === 'export'}}"><button bindtap="copy">复制完整备份文本</button><view class="hint">第 {{part}} / {{parts}} 段 · 可长按选择复制</view><scroll-view scroll-y="true" class="output"><text selectable="true" user-select="true">{{piece}}</text></scroll-view><view class="row"><button disabled="{{part === 1}}" data-step="-1" bindtap="step">上一段</button><button disabled="{{part >= parts}}" data-step="1" bindtap="step">下一段</button></view></block>
+  </view>
+  <view wx:if="{{status}}" class="status" aria-role="alert">{{status}}</view>
+  <view class="panel"><view class="title">可选云端备份</view><view class="hint">需要已配置的微信云环境。不使用云端也可导出、导入本机备份。</view><button disabled="{{busy || broken}}" bindtap="sync">前往云端备份</button></view>
+  <view class="panel"><view class="title">隐私与清除</view><view class="hint">本页的文件导出和导入均在本机完成，不上传服务器。导出的 JSON 是明文，可能含课表、通知或个人笔记。请只发送给可信对象，复制后留意系统剪贴板。清除不会撤回已分享或复制的内容。</view><button class="danger" disabled="{{busy}}" bindtap="clear">清除本应用数据</button></view>
+</view>

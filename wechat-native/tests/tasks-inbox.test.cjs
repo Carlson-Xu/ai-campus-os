@@ -1,0 +1,30 @@
+const test=require('node:test'), assert=require('node:assert/strict')
+const api=require('../miniprogram/core/notices'),store=require('../miniprogram/core/store')
+function sample(text='交作业 2028年2月29日 9:05；下周发材料'){const s=store.initial(),n=api.ingest(s,text,store.id).notice;return {s,n,c:n.candidates[0]}}
+
+test('原文逐字保留，重复粘贴不增加待处理数，只提取明确到分钟的合法日期',()=>{
+ const raw='  交作业 2028年2月29日 9:05；下周发材料\n', {s,n}=sample(raw);assert.equal(n.text,raw);assert.deepEqual(n.candidates.map(c=>c.due),['2028-02-29T09:05','']);assert.equal(api.ingest(s,raw.trim(),store.id).repeated,true);assert.equal(api.pendingCount(s),2)
+ for(const t of ['2027-02-29 10:15','3月8日 12:30','明天交','2028-06-01','暂定2028/3/4 18:00','2028-01-01 08:00 至 12:00'])assert.equal(api.explicitDue(t),'',t)
+})
+test('原子确认以人工修改为准、含来源和完整任务字段，忽略与重复确认不增加任务',()=>{
+ const {s,n,c}=sample();const form={title:'修订标题',notes:'老师补充',due:'',minutes:'45',priority:'high',courseId:'course'};assert.throws(()=>api.confirm(s,n.id,c.id,form,store.id));s.courses.push({id:'course'});const res=api.confirm(s,n.id,c.id,form,store.id);assert.deepEqual(s.tasks[0],{...form,minutes:45,id:res.taskId,sourceId:n.id,done:false});assert.equal(api.confirm(s,n.id,c.id,form,store.id).repeated,true);assert.equal(api.confirm(s,n.id,n.candidates[1].id,form,store.id).similar,true);n.candidates[1].dismissed=true;assert.equal(api.pendingCount(s),0);assert.equal(s.tasks.length,1)
+})
+test('云端输出不能补造日期，云错误不破坏离线恢复，已人工处理不覆盖',()=>{
+ const {s,n}=sample();const old=JSON.stringify(n);assert.throws(()=>api.applyAI(s,n.id,null,store.id));assert.equal(JSON.stringify(n),old);assert.equal(api.applyAI(s,n.id,[{title:'交作业',due:'2028-02-29T09:05'},{title:'发材料',due:'2028-02-29T09:05'}],store.id),true);assert.deepEqual(n.candidates.map(c=>c.due),['2028-02-29T09:05','']);const next=sample();next.c.taskId='linked';assert.equal(api.applyAI(next.s,next.n.id,[],store.id),false)
+})
+function page(name){let opts;global.Page=o=>{opts=o};const mod=require.resolve('../miniprogram/pages/'+name+'/index');delete require.cache[mod];require(mod);delete global.Page;return Object.assign({},opts,{data:JSON.parse(JSON.stringify(opts.data)),setData(change){for(const [k,v] of Object.entries(change)){let at=this.data;const keys=k.replace(/\[(\d+)\]/g,'.$1').split('.');keys.slice(0,-1).forEach(p=>{at=at[p]});at[keys.at(-1)]=v}}})}
+function device(){let disk='';global.getApp=()=>({globalData:{aiEnabled:true}});global.wx={getStorageInfoSync:()=>({keys:disk?[store.KEY]:[]}),getStorageSync:()=>disk,setStorageSync:(k,v)=>{disk=v},showToast(){},showModal:o=>o.success({confirm:true})}}
+const ev=(id,value)=>({currentTarget:{dataset:{id}},detail:{value}})
+test('页面操作真实写盘：新增、编辑、完成与恢复、筛选、删除与撤销关联',()=>{device();const p=page('tasks');p.onShow();p.open(ev(''));Object.assign(p.data.form,{title:'写论文',date:'2027-01-02',time:'12:30',minutes:30});p.save();const id=store.read().tasks[0].id;assert.equal(p.data.tasks[0].due,'2027-01-02T12:30');p.open(ev(id));p.data.form.title='修改论文';p.save();assert.equal(store.read().tasks[0].title,'修改论文');p.toggle(ev(id));assert.equal(p.data.tasks.length,0);p.setStatus({currentTarget:{dataset:{key:'done'}}});assert.equal(p.data.tasks.length,1);p.toggle(ev(id));assert.equal(store.read().tasks[0].done,false);store.update(s=>{s.blocks.push({id:'b',title:'写作',date:'2027-01-02',start:'12:00',end:'12:30',taskId:id});s.files.push({id:'f',name:'课件',path:'local',taskId:id})});p.remove(ev(id));assert.equal(store.read().tasks.length,0);assert.equal(store.read().blocks.length,0);assert.equal(store.read().files[0].taskId,'');p.undo();assert.equal(store.read().blocks[0].taskId,id);assert.equal(store.read().files[0].taskId,id)
+})
+test('离线规则拆分独立限时行动和明确列表，不按普通逗号切碎通知',()=>{
+ const raw='数据库实验报告周五晚上八点前交，下周二带纸质版。';const {n}=sample(raw);assert.equal(n.text,raw);assert.deepEqual(n.candidates.map(r=>[r.title,r.due]),[['数据库实验报告周五晚上八点前交',''],['下周二带纸质版','']]);assert.equal(api.ruleCandidates('提交报告，附上参考文献').length,1);assert.equal(api.ruleCandidates('1、准备材料，2、检查格式').length,2)
+})
+test('撤销时保留新安排、跳过冲突时段并提示，任务本身仍可恢复',()=>{
+ device();const p=page('tasks'), block={date:'2027-01-02',start:'10:00',end:'11:00',title:'自习'};store.update(s=>{s.tasks.push({id:'t',title:'复习',due:'',done:false});s.blocks.push({...block,id:'original',taskId:'t'})});p.remove(ev('t'));store.update(s=>s.blocks.push({...block,id:'replacement',start:'10:30'}));let msg='';wx.showModal=o=>{msg=o.content};p.undo();assert.equal(store.read().tasks[0].id,'t');assert.deepEqual(store.read().blocks.map(b=>b.id),['replacement']);assert.match(msg,/1 个原计划时段冲突/)
+})
+test('收件箱候选原生日期与时间逐项编辑、拒绝半填、清空，确认时绑定课程及预计分钟',()=>{
+ device();store.update(s=>s.courses.push({id:'db',name:'数据库',weekday:1,start:'08:00',end:'09:00'}));const p=page('inbox');p.onLoad({});p.setData({text:'复习数据库；带实验报告 2028-02-29T09:05'});p.collect();const event=(i,k,value)=>({currentTarget:{dataset:{i,k}},detail:{value}});assert.equal(p.data.rows[1].time,'09:05');p.edit(event(0,'date','2028-03-01'));p.confirm(event(0));assert.equal(store.read().tasks.length,0);assert.match(p.data.error,/完整日期/);p.course(event(0,'','1'));p.edit(event(0,'minutes','75'));p.refresh();p.edit(event(0,'time','10:35'));p.confirm(event(0));let t=store.read().tasks[0];assert.equal(t.due,'2028-03-01T10:35');assert.equal(t.courseId,'db');assert.equal(t.minutes,75);p.clearDue(event(1));p.confirm(event(1));t=store.read().tasks[0];assert.equal(t.due,'');assert.equal(t.minutes,0);assert.equal(t.courseId,'')
+})
+test('上传须同意；在离线原文落盘后才发起，失败保留规则候选',async()=>{device();const p=page('inbox');p.onLoad({});p.onShow();p.setData({text:'请交报告'});p.collect();let calls=0;wx.cloud={callFunction:async opts=>{calls++;assert.deepEqual(opts,{name:'campusAI',data:{text:'请交报告'}});throw Error('offline')}};wx.showModal=o=>o.success({confirm:false});p.ai();assert.equal(calls,0);wx.showModal=o=>o.success({confirm:true});p.ai();await new Promise(r=>setImmediate(r));assert.equal(calls,1);assert.match(p.data.error,/保留/);assert.equal(store.read().notices[0].text,'请交报告');assert.equal(store.read().notices[0].method,'rules');assert.equal(api.pendingCount(store.read()),1)
+})

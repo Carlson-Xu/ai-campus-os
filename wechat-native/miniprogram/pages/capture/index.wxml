@@ -1,0 +1,36 @@
+<view class="capture-screen">
+  <view class="eyebrow">通知收件箱 · 截图导入</view>
+  <view class="heading">从截图收取通知</view>
+  <view class="hint">保留原图与原文，提取的候选由你复核。备份不含原图。</view>
+  <view wx:if="{{!savedId}}" class="section">
+    <view class="label">{{consent ? '云视觉 · 已开启' : '默认仅在本机录入'}}</view>
+    <block wx:if="{{available}}">
+      <view class="hint">开启后，本页选择的截图将发送给所配置的云视觉模型。支持 1 MiB 以内的 JPG、PNG。</view>
+      <button disabled="{{busy || prompting}}" bindtap="toggleVision">{{consent ? '关闭自动识别' : '授权本页自动识别'}}</button>
+    </block>
+    <block wx:else>
+      <view class="hint">云视觉未启用。可手动录入；不会上传或自动识字。</view>
+      <button bindtap="showDemo">{{demo ? '收起示例' : '看看演示结果'}}</button>
+      <view wx:if="{{demo}}" class="feedback">演示 · 固定示例，不是从你的图片识别的结果，也不会保存。示例原文：“请在周五课前提交读书笔记。” 待复核：提交读书笔记，具体截止时间留空。</view>
+    </block>
+  </view>
+  <view class="section">
+    <view class="label">1 · 来源截图</view>
+    <image wx:if="{{picture}}" class="shot" src="{{picture.path}}" mode="aspectFit" bindtap="preview" aria-label="查看来源截图大图" />
+    <view wx:if="{{picture}}" class="hint small">点按图片可放大对照</view>
+    <button wx:if="{{!savedId}}" disabled="{{busy || prompting}}" bindtap="choose">{{picture ? '更换图片' : '拍照或从相册选择'}}</button>
+    <view class="hint small">本机支持 JPG、PNG、WebP，单张最多 8 MiB。更换后会清空上一张的草稿。</view>
+  </view>
+  <view class="section">
+    <view class="label">2 · 通知原文</view>
+    <textarea class="source-text" value="{{text}}" maxlength="-1" bindinput="input" disabled="{{busy || recognizing || !!savedId}}" placeholder="可对照截图输入或粘贴原文，保留日期、时间和分行。" />
+    <button wx:if="{{recognizing}}" bindtap="manual">停止等待，切换到人工录入</button>
+    <button wx:if="{{picture && consent && !recognizing && !savedId}}" disabled="{{busy}}" bindtap="recognize">识别当前图片</button>
+  </view>
+  <view wx:if="{{feedback}}" class="feedback" aria-role="alert">{{feedback}}</view>
+  <button wx:if="{{!savedId}}" class="primary" disabled="{{busy || recognizing || !picture || !text}}" bindtap="save">保存到收件箱待复核</button>
+  <block wx:else>
+    <button class="primary" bindtap="openInbox">查看收件箱</button>
+    <button bindtap="restart">继续录入下一张</button>
+  </block>
+</view>
