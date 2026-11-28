@@ -1,14 +1,165 @@
-<view class="screen">
- <view class="hero"><view class="kicker">CAMPUS / TIMETABLE</view><view class="title">我的课表</view><view class="sub">{{week ? '第 '+week+' 周' : (termStart ? '学期以外' : '学期未设置')}} · {{date}}</view></view>
- <navigator class="card" url="/pages/pdf-import/index"><view class="label">从 PDF 导入课表 ›</view><view class="muted">逐条核对后，一次写入多门课程。</view></navigator>
- <view class="card"><view class="row"><view class="label">学期第一周 · 周一</view><picker mode="date" value="{{termStart || date}}" bindchange="term"><view class="chip">{{termStart || '设置日期'}}</view></picker></view></view>
- <view class="card"><button class="ghost" bindtap="toggleCfg">{{configuring?'关闭设置':'学期、睡眠与节次设置'}}</button><block wx:if="{{configuring}}"><view class="label">学期周数（1–60）</view><input class="field" type="number" bindinput="cfgInput" data-key="weeks" value="{{cfg.weeks}}"/><view class="pair"><picker class="field" mode="time" value="{{cfg.sleepStart}}" data-key="sleepStart" bindchange="cfgInput">入睡 {{cfg.sleepStart}}</picker><picker class="field" mode="time" value="{{cfg.sleepEnd}}" data-key="sleepEnd" bindchange="cfgInput">起床 {{cfg.sleepEnd}}</picker></view><view class="label">每日节次</view><view class="muted">节次用于快速填写新课时间，不更改已保存的课程。</view><view class="pair" wx:for="{{cfg.periods}}" wx:key="index"><text>第 {{index+1}} 节</text><picker class="field" mode="time" value="{{item.start}}" data-i="{{index}}" data-key="start" bindchange="periodTime">{{item.start}}</picker><picker class="field" mode="time" value="{{item.end}}" data-i="{{index}}" data-key="end" bindchange="periodTime">{{item.end}}</picker></view><view class="actions"><button class="ghost" bindtap="addPeriod">添加一节</button><button wx:if="{{cfg.periods.length}}" class="ghost" bindtap="popPeriod">移除末节</button><button class="btn" bindtap="saveCfg">保存设置</button></view></block></view>
- <view class="card"><view class="bar"><button class="ghost" bindtap="step" data-n="-7">上周</button><picker mode="date" value="{{date}}" bindchange="selectDate"><view class="chip">选择日期</view></picker><button class="ghost" bindtap="step" data-n="7">下周</button></view><view class="week"><view wx:for="{{dayList}}" wx:key="date" class="day {{item.selected?'active':''}}" bindtap="selectDate" data-date="{{item.date}}"><text>{{dayNames[index]}}</text><text>{{item.num}}</text></view></view>
- <view class="section">当日课程</view><view wx:if="{{!actual.length}}" class="muted">{{termStart ? '这一天没有课程。' : '设置学期周一后，课程才会出现在具体日期。'}}</view><view class="entry" wx:for="{{actual}}" wx:key="key"><view class="time">{{item.start}} – {{item.end}}{{item.moved?' · 调课':''}}</view><view class="bar"><view><view class="label">{{item.name}}</view><view class="muted">{{item.location || '地点待定'}} · {{item.teacher || '教师待定'}}</view></view><button class="ghost" bindtap="change" data-key="{{item.key}}">调停课</button></view></view></view>
- <view wx:if="{{changing}}" class="card"><view class="section">单次调整 · {{target.name}}</view><view class="muted">原课次 {{target.sourceDate}}，仅变更这一次。</view><picker class="field" mode="date" value="{{move.toDate}}" data-key="toDate" bindchange="moveInput">调至 {{move.toDate}}</picker><view class="pair"><picker class="field" mode="time" value="{{move.start}}" data-key="start" bindchange="moveInput">开始 {{move.start}}</picker><picker class="field" mode="time" value="{{move.end}}" data-key="end" bindchange="moveInput">结束 {{move.end}}</picker></view><view class="actions"><button class="btn" bindtap="saveChange">确认调课</button><button class="ghost" data-mode="cancel" bindtap="saveChange">本次停课</button><button class="ghost" bindtap="close">关闭</button></view></view>
- <view class="card"><view class="bar"><view class="section">课程规则</view><button class="btn" bindtap="editCourse">新增课程</button></view><view class="muted" wx:if="{{!rules.length}}">从第一门课开始，按周次自动生成课表。</view><view class="entry" wx:for="{{rules}}" wx:key="id"><view class="label">{{item.name}}</view><view class="muted">{{item.rule}} · {{item.start}}–{{item.end}}</view><view class="actions"><button class="ghost" bindtap="detail" data-id="{{item.id}}">课程详情</button><button class="ghost" bindtap="editCourse" data-id="{{item.id}}">编辑</button><button class="ghost" bindtap="remove" data-id="{{item.id}}">删除</button></view></view></view>
- <view wx:if="{{editing}}" class="card"><view class="section">{{form.id?'编辑':'新增'}}课程</view><view class="label">课程名称</view><input class="field" placeholder="例如：离散数学" value="{{form.name}}" bindinput="input" data-key="name"/><view class="pair"><view><view class="label">教师</view><input class="field" placeholder="选填" value="{{form.teacher}}" bindinput="input" data-key="teacher"/></view><view><view class="label">地点</view><input class="field" placeholder="选填" value="{{form.location}}" bindinput="input" data-key="location"/></view></view>
- <view class="pair"><picker class="field" range="{{weekdays}}" value="{{form.weekday-1}}" bindchange="dow">{{weekdays[form.weekday-1]}} ▾</picker><picker class="field" range="{{parities}}" value="{{parityIndex}}" bindchange="parity">{{parities[parityIndex]}} ▾</picker></view><view class="pair" wx:if="{{periodChoices.length}}"><picker class="field" range="{{periodChoices}}" bindchange="choosePeriod" data-key="start">选起始节次 ▾</picker><picker class="field" range="{{periodChoices}}" bindchange="choosePeriod" data-key="end">选结束节次 ▾</picker></view><view class="pair"><picker class="field" mode="time" value="{{form.start}}" data-key="start" bindchange="input">上课 {{form.start}}</picker><picker class="field" mode="time" value="{{form.end}}" data-key="end" bindchange="input">下课 {{form.end}}</picker></view><view class="pair"><view><view class="label">起始周</view><input class="field" type="number" value="{{form.from}}" bindinput="input" data-key="from"/></view><view><view class="label">结束周</view><input class="field" type="number" value="{{form.to}}" bindinput="input" data-key="to"/></view></view><view class="actions"><button class="btn" bindtap="save">保存课程</button><button class="ghost" bindtap="close">取消</button></view></view>
- <view wx:if="{{changes.length}}" class="card"><view class="section">调停课记录</view><view wx:for="{{changes}}" wx:key="id" class="entry"><view class="label">{{item.name}}</view><view class="muted">{{item.fromDate}} → {{item.toDate ? item.toDate+' '+item.start+'–'+item.end : '停课'}}</view><button class="ghost" data-id="{{item.id}}" bindtap="restore">恢复原课次</button></view></view>
- <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+<view class="screen courses-screen">
+  <view class="hero">
+    <view class="kicker">CAMPUS / TIMETABLE</view>
+    <view class="title">我的课表</view>
+    <view class="sub">查看本周课次，或打开课程文件夹。</view>
+  </view>
+  <view class="switcher">
+    <button wx:for="{{sections}}" wx:key="id" class="switch-btn {{view===item.id?'is-active':''}}" data-view="{{item.id}}" bindtap="switchView">{{item.label}}</button>
+  </view>
+  <view wx:if="{{error}}" class="error courses-error" role="alert">{{error}}</view>
+
+  <block wx:if="{{view==='week' && grid}}">
+    <view class="card timetable">
+      <view class="week-tools">
+        <button class="arrow" bindtap="step" data-n="-7" aria-label="上一周">‹</button>
+        <picker class="week-picker" mode="date" value="{{date}}" bindchange="selectDate">
+          <view class="week-number">{{week ? '第 '+week+' 周 · '+weekParity : (termStart ? '学期以外' : '学期未设置')}} ▾</view>
+          <view class="week-range">{{range}}{{grid.count ? ' · '+grid.count+' 个课次' : ''}}</view>
+        </picker>
+        <button class="arrow" bindtap="step" data-n="7" aria-label="下一周">›</button>
+        <button class="today" bindtap="today">今天</button>
+      </view>
+      <view class="timetable-hint">
+        <text wx:if="{{grid.count}}">点课块打开课程，点日期看完整课次。</text>
+        <button wx:elif="{{termStart && !week}}" class="link-button" bindtap="firstWeek">当前周不在学期内，打开学期第 1 周 ›</button>
+        <text wx:elif="{{termStart}}">本周暂无课次。</text>
+        <button wx:else class="link-button" bindtap="openSettings">请先设置学期第一周的周一 ›</button>
+      </view>
+      <view class="week-row date-row">
+        <view class="axis axis-cap">时间</view>
+        <button wx:for="{{grid.days}}" wx:key="date" class="date-tab {{item.selected?'is-selected':''}} {{item.isToday?'is-today':''}}" bindtap="showDay" data-date="{{item.date}}" aria-label="{{item.label}} {{item.date}}{{item.isToday?'，今天':''}}，查看课次">
+          <text class="weekday">{{item.label}}</text><text class="day-num">{{item.day}}</text>
+        </button>
+      </view>
+      <view class="week-row week-body" style="height:{{grid.height}}rpx">
+        <view class="axis">
+          <view wx:for="{{grid.labels}}" wx:key="key" class="axis-label" style="top:{{item.top}}rpx">
+            <text>{{item.label}}</text><text wx:if="{{item.time}}" class="axis-time">{{item.time}}</text>
+          </view>
+        </view>
+        <view wx:for="{{grid.days}}" wx:for-item="day" wx:key="date" class="day-lane {{day.weekend?'is-weekend':''}} {{day.selected?'is-selected':''}}">
+          <view wx:for="{{grid.ticks}}" wx:for-item="tick" wx:key="key" class="time-line" style="top:{{tick.top}}rpx"></view>
+          <button wx:for="{{day.cells}}" wx:for-item="cell" wx:key="key" class="lesson tone-{{cell.count>1?'stack':cell.tone}} {{cell.compact?'is-compact':''}}" style="top:{{cell.top}}rpx;height:{{cell.height}}rpx" bindtap="openCell" data-id="{{cell.id}}" data-date="{{day.date}}" data-count="{{cell.count}}" aria-label="{{cell.label}}">
+            <text wx:if="{{cell.count>1}}" class="lesson-name">{{cell.count}} 个重叠</text>
+            <block wx:else>
+              <text class="lesson-name">{{cell.moved?'↪ ':''}}{{cell.name}}</text>
+              <text wx:if="{{cell.showMeta && cell.location}}" class="lesson-meta">{{cell.location}}</text>
+            </block>
+          </button>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{dayOpen}}" class="card" id="day-detail">
+      <view class="bar"><view class="card-heading">{{date}} · 当日课次</view><button class="ghost small" bindtap="toggleDay">收起</button></view>
+      <view wx:if="{{!actual.length}}" class="muted">这一天没有课次。</view>
+      <button wx:for="{{actual}}" wx:key="key" class="folder-row" bindtap="detail" data-id="{{item.id}}">
+        <view class="folder-icon tone-{{item.tone}}" aria-hidden="true"><view></view></view>
+        <view class="folder-text"><view class="label">{{item.name}}</view><view class="muted">{{item.start}}–{{item.end}}{{item.moved?' · 调课':''}} · {{item.location || '地点待定'}}{{item.teacher?' · '+item.teacher:''}}</view></view>
+        <text class="chevron">›</text>
+      </button>
+    </view>
+  </block>
+
+  <view wx:if="{{view==='folders'}}" class="card">
+    <view class="card-heading">课程文件夹 <text class="chip">{{rules.length}} 门</text></view>
+    <view class="muted">点开任意课程，查看资料、通知和课程信息。</view>
+    <view wx:if="{{!rules.length}}" class="folder-empty">还没有课程。可在管理中手动添加或从 PDF 导入。</view>
+    <button wx:for="{{rules}}" wx:key="id" class="folder-row" bindtap="detail" data-id="{{item.id}}" aria-label="打开 {{item.name}} 课程文件夹">
+      <view class="folder-icon tone-{{item.tone}}" aria-hidden="true"><view></view></view>
+      <view class="folder-text"><view class="label">{{item.name}}</view><view class="muted">{{item.rule}}{{item.location?' · '+item.location:''}}</view></view>
+      <text class="chevron">›</text>
+    </button>
+  </view>
+
+  <block wx:if="{{view==='manage' && grid}}">
+    <view class="card">
+      <view class="card-heading">课表管理</view>
+      <view class="actions"><button class="btn" bindtap="editCourse">新增课程</button><navigator class="ghost" url="/pages/pdf-import/index">从 PDF 导入课表 ›</navigator></view>
+      <button class="ghost" bindtap="toggleCfg">{{configuring?'收起学期设置':'学期、睡眠与节次设置'}}</button>
+      <block wx:if="{{configuring}}">
+        <view class="row"><view class="label">学期第一周 · 周一</view><picker mode="date" value="{{termStart || date}}" bindchange="term"><view class="chip">{{termStart || '设置日期'}}</view></picker></view>
+        <view class="label">学期周数（1–60）</view>
+        <input class="field" type="number" bindinput="cfgInput" data-key="weeks" value="{{cfg.weeks}}"/>
+        <view class="pair">
+          <picker class="field" mode="time" value="{{cfg.sleepStart}}" data-key="sleepStart" bindchange="cfgInput">入睡 {{cfg.sleepStart}}</picker>
+          <picker class="field" mode="time" value="{{cfg.sleepEnd}}" data-key="sleepEnd" bindchange="cfgInput">起床 {{cfg.sleepEnd}}</picker>
+        </view>
+        <view class="label">每日节次</view>
+        <view class="muted">节次用于标注时间轴和快速填写新课时间，不更改已保存的课程。</view>
+        <view class="pair period" wx:for="{{cfg.periods}}" wx:key="index">
+          <text>第 {{index+1}} 节</text>
+          <picker class="field" mode="time" value="{{item.start}}" data-i="{{index}}" data-key="start" bindchange="periodTime">{{item.start}}</picker>
+          <picker class="field" mode="time" value="{{item.end}}" data-i="{{index}}" data-key="end" bindchange="periodTime">{{item.end}}</picker>
+        </view>
+        <view class="actions"><button class="ghost" bindtap="addPeriod">添加一节</button><button wx:if="{{cfg.periods.length}}" class="ghost" bindtap="popPeriod">移除末节</button><button class="btn" bindtap="saveCfg">保存设置</button></view>
+      </block>
+    </view>
+    <view wx:if="{{editing}}" class="card" id="course-form">
+      <view class="card-heading">{{form.id?'编辑':'新增'}}课程</view>
+      <view class="label">课程名称</view>
+      <input class="field" placeholder="例如：离散数学" value="{{form.name}}" bindinput="input" data-key="name"/>
+      <view class="pair">
+        <view><view class="label">教师</view><input class="field" placeholder="选填" value="{{form.teacher}}" bindinput="input" data-key="teacher"/></view>
+        <view><view class="label">地点</view><input class="field" placeholder="选填" value="{{form.location}}" bindinput="input" data-key="location"/></view>
+      </view>
+      <view class="pair">
+        <picker class="field" range="{{weekdays}}" value="{{form.weekday-1}}" bindchange="dow">{{weekdays[form.weekday-1]}} ▾</picker>
+        <picker class="field" range="{{parities}}" value="{{parityIndex}}" bindchange="parity">{{parities[parityIndex]}} ▾</picker>
+      </view>
+      <view class="pair" wx:if="{{periodChoices.length}}">
+        <picker class="field" range="{{periodChoices}}" bindchange="choosePeriod" data-key="start">选起始节次 ▾</picker>
+        <picker class="field" range="{{periodChoices}}" bindchange="choosePeriod" data-key="end">选结束节次 ▾</picker>
+      </view>
+      <view class="pair">
+        <picker class="field" mode="time" value="{{form.start}}" data-key="start" bindchange="input">上课 {{form.start}}</picker>
+        <picker class="field" mode="time" value="{{form.end}}" data-key="end" bindchange="input">下课 {{form.end}}</picker>
+      </view>
+      <view class="pair">
+        <view><view class="label">起始周</view><input class="field" type="number" value="{{form.from}}" bindinput="input" data-key="from"/></view>
+        <view><view class="label">结束周</view><input class="field" type="number" value="{{form.to}}" bindinput="input" data-key="to"/></view>
+      </view>
+      <view class="actions"><button class="btn" bindtap="save">保存课程</button><button class="ghost" bindtap="close">取消</button></view>
+    </view>
+
+    <view class="card">
+      <view class="card-heading">单次调停课</view>
+      <view class="bar date-tools">
+        <button class="ghost small" bindtap="step" data-n="-1">前一天</button>
+        <picker mode="date" value="{{date}}" bindchange="selectDate"><view class="chip">{{date}} ▾</view></picker>
+        <button class="ghost small" bindtap="step" data-n="1">后一天</button>
+      </view>
+      <view wx:if="{{!actual.length}}" class="muted">{{termStart ? '这一天没有可调整的课次。' : '设置学期周一后，课程才会出现在具体日期。'}}</view>
+      <view wx:if="{{changing}}" class="change-form" id="change-form">
+        <view class="label">单次调整 · {{target.name}}</view>
+        <view class="muted">原课次 {{target.sourceDate}}，仅变更这一次。</view>
+        <picker class="field" mode="date" value="{{move.toDate}}" data-key="toDate" bindchange="moveInput">调至 {{move.toDate}}</picker>
+        <view class="pair">
+          <picker class="field" mode="time" value="{{move.start}}" data-key="start" bindchange="moveInput">开始 {{move.start}}</picker>
+          <picker class="field" mode="time" value="{{move.end}}" data-key="end" bindchange="moveInput">结束 {{move.end}}</picker>
+        </view>
+        <view class="actions"><button class="btn" bindtap="saveChange">确认调课</button><button class="ghost" data-mode="cancel" bindtap="saveChange">本次停课</button><button class="ghost" bindtap="close">关闭</button></view>
+      </view>
+      <view class="entry" wx:for="{{actual}}" wx:key="key">
+        <view class="bar"><view class="entry-text"><view class="label">{{item.name}}</view><view class="muted">{{item.start}}–{{item.end}}{{item.moved?' · 调课':''}} · {{item.location || '地点待定'}}</view></view><button class="ghost small" bindtap="change" data-key="{{item.key}}">调停课</button></view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-heading">课程规则</view>
+      <view class="muted" wx:if="{{!rules.length}}">新增课程或导入课表，按周次生成课次。</view>
+      <view class="entry" wx:for="{{rules}}" wx:key="id">
+        <view class="label">{{item.name}}</view><view class="muted">{{item.rule}} · {{item.start}}–{{item.end}}</view>
+        <view class="actions"><button class="ghost" bindtap="editCourse" data-id="{{item.id}}">编辑</button><button class="ghost" bindtap="remove" data-id="{{item.id}}">删除</button></view>
+      </view>
+    </view>
+    <view wx:if="{{changes.length}}" class="card">
+      <view class="card-heading">调停课记录</view>
+      <view wx:for="{{changes}}" wx:key="id" class="entry">
+        <view class="label">{{item.name}}</view><view class="muted">{{item.fromDate}} → {{item.toDate ? item.toDate+' '+item.start+'–'+item.end : '停课'}}</view>
+        <button class="ghost" data-id="{{item.id}}" bindtap="restore">恢复原课次</button>
+      </view>
+    </view>
+    <view class="design-credit">周课表交互参考 WakeUp 课程表；本页为原创实现。</view>
+  </block>
 </view>

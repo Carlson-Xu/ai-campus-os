@@ -105,6 +105,7 @@ test('更换服务端模型后仍使用同一本地方案；只有当次确认�
     for(const disallowed of [secret,'私人报告标题','理科楼','固定约见','绝不上传','17:00-23:00']) assert.ok(!wire.includes(disallowed),disallowed)
     assert.ok(!messages[0].content.includes(excerpt));assert.equal(messages[1].content.includes(excerpt),i===1)
   }
+  assert.equal(p.data.aiReady,true);p.useAI();assert.deepEqual(p.plan,plan);assert.equal(p.data.aiReady,false);assert.equal(store.raw(),baseline)
   p.onHide();p.onShow();p.generate();assert.deepEqual(p.plan,plan);assert.equal(p.data.includeMd,false)
   await ask(true);assert.equal(events.length,3);assert.ok(!JSON.stringify(events[2]).includes(excerpt));assert.equal(store.raw(),baseline)
 })

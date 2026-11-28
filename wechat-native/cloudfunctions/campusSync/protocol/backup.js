@@ -1,6 +1,7 @@
 'use strict'
 const store = require('./store')
 const {signature} = require('./review')
+const {validSourceLabel} = require('./source-labels')
 const FORMAT = 'ai-campus-os/learning-records', LIMIT = 4 * 1024 * 1024
 // The wire format is an allowlist, not a database dump. No incoming field is a filesystem capability.
 const schemas = {
@@ -11,11 +12,11 @@ const schemas = {
   tasks: 'id:i title:s done:b due:s minutes:n? notes:s? courseId:s? priority:s? sourceId:s? kind:s? selfStudy:b?',
   blocks: 'id:i title:s date:s start:s end:s kind:s taskId:s? engine:s? movable:b? courseId:i? sourceDate:s? courseName:s? room:s?',
   flexWindows: 'id:i courseId:i sourceDate:s date:s start:s end:s',
-  notices: 'id:i text:s createdAt:s method:s candidates:a sources:p? category:s? courseId:s? classifiedBy:s? channelId:s? eventId:s?',
+  notices: 'id:i text:s createdAt:s method:s candidates:a sources:p? category:s? courseId:s? classifiedBy:s? channelId:s? eventId:s? sourceLabel:s?',
   pictures: 'kind:s id:i name:s size:n',
   candidates: 'id:i title:s due:s notes:s? taskId:s dismissed:b edited:b? minutes:n? courseId:s? priority:s? kind:s?',
   reminders: 'id:i title:s date:s time:s status:s excerptId:s page:s quote:s createdAt:s',
-  excerpts: 'id:i source:i page:s text:s', sources:'id:i name:s'
+  excerpts: 'id:i source:i page:s text:s', sources:'id:i name:s sourceLabel:s?'
 }
 const keys = ['courses','courseExceptions','tasks','blocks','notices']
 function check(ok, msg) { if (!ok) throw Error(msg || '备份格式无效，原数据未更改。') }
@@ -38,6 +39,7 @@ function record(v, schema, strict) {
     result[key] = x
   }
   if ((schema==='tasks' || schema==='candidates') && result.kind!==undefined) check(['task','reminder'].includes(result.kind),'任务类型无效。')
+  if (result.sourceLabel!==undefined) check(validSourceLabel(result.sourceLabel) && !result.channelId && !result.eventId,'手动来源标签无效。')
   if (schema==='notices') {
     if (result.category!==undefined) check(['task','course','material','notice','other'].includes(result.category),'通知分类无效。')
     if (result.classifiedBy!==undefined) check(['rules','ai','manual'].includes(result.classifiedBy),'分类来源无效。')
@@ -69,7 +71,7 @@ function encode(s) {
     const grouping = verified ? f.id : 'orphan:'+JSON.stringify([e.id])
     // Keep unverifiable excerpts as explicitly unattributed rather than guessing their origin.
     const bucket = JSON.stringify([!!verified,grouping]); let ref = refs.get(bucket)
-    if (!ref) {ref = 's'+packet.sources.length; refs.set(bucket,ref);packet.sources.push({id:ref,name:verified ? f.name : '来源无法核验'})}
+    if (!ref) {ref = 's'+packet.sources.length; refs.set(bucket,ref);packet.sources.push({id:ref,name:verified ? f.name : '来源无法核验',...(verified && validSourceLabel(f.sourceLabel)?{sourceLabel:f.sourceLabel}:{})})}
     packet.excerpts.push(record({id:e.id,source:ref,page:e.page,text:e.text},'excerpts'))
   }
   // A transport excerptId is a reference, never a device signature or a file capability.
@@ -118,7 +120,7 @@ function restore(text, local) {
   const ids = new Set(result.files.map(f=>f.id)), refs = new Map(); let seq=0
   for (const src of p.sources) {
     let id; do {id='backup-source-'+(++seq)} while(ids.has(id)); ids.add(id)
-    const f = {id,name:src.name,path:'',createdAt:'',size:0,courseId:'',taskId:'',detached:true};refs.set(src.id,f);result.files.push(f)
+    const f = {id,name:src.name,path:'',createdAt:'',size:0,courseId:'',taskId:'',detached:true,...(src.sourceLabel?{sourceLabel:src.sourceLabel}:{})};refs.set(src.id,f);result.files.push(f)
   }
   result.excerpts = p.excerpts.map(e=>{const f=refs.get(e.source);return {id:e.id,fileId:f.id,sourceKey:signature(f),page:e.page,text:e.text}})
   const excerpts = new Map(result.excerpts.map(e=>[e.id,e]))

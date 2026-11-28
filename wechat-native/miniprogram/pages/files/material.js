@@ -1,4 +1,5 @@
 // File bytes never enter the synchronous store; paths are device-local capabilities.
+const {validSourceLabel} = require('../../core/source-labels')
 const MB = 1024 * 1024
 const MAX_FILE = 15 * MB, MAX_TOTAL = 60 * MB
 function location(root, id, name) {
@@ -20,7 +21,8 @@ function link(state, courseId, taskId) {
   if (courseId && !state.courses.some(c => c.id === courseId)) throw Error('课程已不存在，请重新选择')
   return {courseId, taskId:taskId || ''}
 }
-function save({fs,root,store}, file, courseId, taskId) {
+function save({fs,root,store}, file, courseId, taskId, sourceLabel='wechat') {
+  if (!validSourceLabel(sourceLabel)) throw Error('来源标签无效')
   const name = String(file.name || '未命名资料').trim().slice(0,200) || '未命名资料'
   const id = store.id(), path = location(root,id,name)
   const size = fs.statSync(file.path).size
@@ -32,7 +34,7 @@ function save({fs,root,store}, file, courseId, taskId) {
     store.update(s => {
       capacity(s.files,size)
       if (s.files.some(f => f.id === id)) throw Error('资料编号冲突')
-      s.files.unshift({id,name,path,size,createdAt:new Date().toISOString(),...link(s,courseId,taskId)})
+      s.files.unshift({id,name,path,size,sourceLabel,createdAt:new Date().toISOString(),...link(s,courseId,taskId)})
     })
   } catch (e) { try { fs.unlinkSync(path) } catch (_) { throw Error('索引写入失败且无法回收文件；请检查设备空间') } throw e }
   return id

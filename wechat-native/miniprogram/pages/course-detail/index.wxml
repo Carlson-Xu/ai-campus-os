@@ -1,23 +1,62 @@
 <view class="screen">
   <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
   <block wx:if="{{course}}">
-    <view class="hero"><text class="kicker">课程档案</text><text class="title">{{course.name}}</text><text class="sub" wx:if="{{course.teacher}}">授课教师：{{course.teacher}}</text></view>
+    <view class="hero">
+      <text class="kicker">课程档案</text><text class="title">{{course.name}}</text>
+      <text class="sub">{{course.time}}{{course.teacher ? ' · ' + course.teacher : ''}}</text>
+      <view wx:if="{{sameName}}" class="scope-note">存在同名课程规则，不能仅靠课程名、教师或教室确认是同班。本档案仅显示与当前规则 ID 关联的通知与资料。</view>
+    </view>
     <view class="card">
-      <view class="heading">上课规则</view><view class="time">{{course.time}}</view><view class="muted">{{course.rule}}</view>
-      <view class="muted">地点：{{course.location || '未填写'}}</view>
-      <view class="entry" wx:for="{{changes}}" wx:key="id"><text class="label">{{item.date}}</text><view>{{item.detail}}</view></view>
+      <view class="heading">通知与资料 <text class="chip">{{entries.length}}</text></view>
+      <view class="tabs">
+        <button wx:for="{{types}}" wx:key="id" class="tab {{type === item.id ? 'selected' : ''}}" bindtap="chooseType" data-id="{{item.id}}">{{item.label}}</button>
+      </view>
+      <picker class="field" range="{{sourceOptions}}" range-key="label" value="{{sourceIndex}}" bindchange="chooseSource">
+        <view class="picker-line"><text>来源：{{sourceOptions[sourceIndex].label}}</text><text>⌄</text></view>
+      </picker>
+      <view wx:if="{{!entries.length}}" class="muted empty">当前筛选下没有与本课程关联的通知或资料。</view>
+      <view wx:for="{{entries}}" wx:key="key" class="entry">
+        <view class="entry-meta"><text class="chip">{{item.tab === 'file' ? '资料' : '通知'}}</text><text>{{item.origin.label}}</text><text wx:if="{{item.kind === 'notice'}}">{{item.category}}</text></view>
+        <view class="label preview">{{item.title}}</view>
+        <view wx:if="{{item.kind === 'file' && item.detached}}" class="muted">原件未迁移，仅保留摘录</view>
+        <view class="row">
+          <button wx:if="{{item.kind === 'notice'}}" class="ghost" bindtap="openNotice" data-id="{{item.id}}">查看原文</button>
+          <button wx:if="{{item.kind === 'file' && !item.detached}}" class="ghost" bindtap="openFile" data-id="{{item.id}}">本机预览</button>
+          <button wx:if="{{item.excerptCount}}" class="ghost" bindtap="openExcerpts" data-id="{{item.id}}">查看摘录 · {{item.excerptCount}}</button>
+        </view>
+      </view>
+      <view class="row archive-actions"><button class="ghost" bindtap="addNotice">粘贴通知</button><button class="ghost" bindtap="manageFiles">管理资料</button></view>
     </view>
-    <view class="card"><view class="heading">课程任务 <text class="chip">{{tasks.length}}</text></view>
-      <view wx:if="{{!tasks.length}}" class="muted">暂无关联任务。</view>
-      <view class="entry" wx:for="{{tasks}}" wx:key="id"><view class="label">{{item.title}}</view><view class="muted">{{item.done ? '已完成' : '待完成'}} · {{item.due || '未设截止时间'}}</view></view>
+    <view class="card">
+      <view class="heading">按原文生成摘要</view>
+      <view class="muted">摘要按所选用途和来源取材，仅使用通知原文与已有带位置摘录；不会读取或上传 PDF 等附件。</view>
+      <picker class="field" range="{{modes}}" range-key="label" value="{{modeIndex}}" bindchange="chooseMode">
+        <view class="picker-line"><text>{{modes[modeIndex].label}}</text><text>⌄</text></view>
+      </picker>
+      <button class="btn" bindtap="generate" loading="{{busy}}" disabled="{{busy || !enabled}}">生成{{modes[modeIndex].label}}</button>
+      <view wx:if="{{!enabled}}" class="muted">云摘要未启用，仍可离线查看通知、摘录和本机原件。</view>
+      <view wx:if="{{summaryNote}}" class="muted">{{summaryNote}}</view>
+      <view wx:for="{{answers}}" wx:key="id" class="entry">
+        <view class="preview">{{item.answer}}</view>
+        <view class="quote"><view class="muted">{{item.name}} · {{item.location}}</view><view class="preview" user-select>{{item.quote}}</view></view>
+        <button class="ghost" bindtap="openCitation" data-id="{{item.id}}">核对{{item.kind === 'file' ? '摘录' : '通知原文'}}</button>
+      </view>
     </view>
-    <view class="card"><view class="heading">关联资料 <text class="chip">{{files.length}}</text></view>
-      <view wx:if="{{!files.length}}" class="muted">本课程及其任务尚无关联资料。</view>
-      <view class="entry" wx:for="{{files}}" wx:key="id"><view class="label">{{item.name}}</view><view wx:if="{{item.detached}}" class="muted">仅有索引，原件未迁移</view><button wx:else class="ghost" bindtap="openFile" data-id="{{item.id}}">打开资料</button></view>
+    <view class="card">
+      <button class="ghost schedule-toggle" bindtap="toggleSchedule">{{scheduleOpen ? '收起' : '查看'}}上课规则与课程任务</button>
+      <block wx:if="{{scheduleOpen}}">
+        <view class="entry"><view class="label">{{course.time}}</view><view class="muted">{{course.rule}} · 地点：{{course.location || '未填写'}}</view></view>
+        <view class="entry" wx:for="{{changes}}" wx:key="id"><text class="label">{{item.date}}</text><view>{{item.detail}}</view></view>
+        <view class="entry" wx:for="{{tasks}}" wx:key="id"><view class="label">{{item.title}}</view><view class="muted">{{item.done ? '已完成' : '待完成'}} · {{item.due || '未设截止时间'}}</view></view>
+      </block>
     </view>
-    <view class="card"><view class="heading">原通知 <text class="chip">{{notices.length}}</text></view>
-      <view wx:if="{{!notices.length}}" class="muted">暂无可追溯的原通知。</view>
-      <view class="entry" wx:for="{{notices}}" wx:key="id"><view class="muted">{{item.category}}{{item.demo ? ' · 本地演示源' : ''}}</view><view class="preview">{{item.preview}}</view><button class="ghost" bindtap="openNotice" data-id="{{item.id}}">查看通知原文</button></view>
+    <view class="citation-mask" wx:if="{{citation}}" bindtap="closeCitation"></view>
+    <view class="citation-panel" wx:if="{{citation}}">
+      <view class="heading">{{citation.name}}</view>
+      <scroll-view scroll-y class="citation-scroll">
+        <view class="entry" wx:for="{{citation.entries}}" wx:key="id"><view class="label">{{item.page}}</view><text class="preview" user-select>{{item.text}}</text></view>
+      </scroll-view>
+      <button class="ghost" bindtap="closeCitation">关闭</button>
     </view>
   </block>
 </view>

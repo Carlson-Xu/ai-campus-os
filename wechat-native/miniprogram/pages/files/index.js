@@ -3,6 +3,9 @@ const m = require('./material')
 const indexer=require('../../core/material-index'),review=require('../../core/review')
 const {extractPdf}=require('../../core/pdf-client')
 const config=require('../../config')
+const {options,sourceName}=require('../../core/source-labels')
+const sourceOptions=options.filter(o=>o.id)
+const defaultSource=sourceOptions.findIndex(o=>o.id==='wechat')
 const deps = () => ({store,fs:wx.getFileSystemManager(),root:wx.env.USER_DATA_PATH})
 const sizeText = n => n < 1024 ? `${n} B` : n < 1048576 ? `${Math.ceil(n/1024)} KiB` : `${(n/1048576).toFixed(1)} MiB`
 function message(e) {
@@ -12,17 +15,21 @@ function message(e) {
   return /[\u4e00-\u9fff]/.test(s) ? s : '操作未完成，请检查微信权限、设备空间和文件类型后再试。'
 }
 Page({
-  data:{q:'',rows:[],courses:[],tasks:[],ci:0,ti:0,busy:false,error:'',total:'0 B',count:0,info:'',extracting:false},
+  data:{q:'',rows:[],courses:[],tasks:[],ci:0,ti:0,busy:false,error:'',total:'0 B',count:0,info:'',extracting:false,sourceOptions,sourceIndex:defaultSource,folderName:''},
+  onLoad(q={}){this.folderCourseId=q.courseId||''},
   onShow(){this.refresh()},
+  source(e){const i=Number(e.detail.value);if(sourceOptions[i])this.setData({sourceIndex:i})},
+  showAll(){this.folderCourseId='';this.refresh()},
   refresh(courseId,taskId){
     try {
       const s=store.read(), d=this.data
-      if (courseId === undefined) courseId=(d.courses[d.ci] || {}).id
+      const folder=s.courses.find(c=>c.id===this.folderCourseId)
+      if (courseId === undefined) courseId=(d.courses[d.ci] || {}).id ?? (folder && folder.id)
       if (taskId === undefined) taskId=(d.tasks[d.ti] || {}).id
       const courses=[{id:'',name:'不关联课程'},...s.courses.map(c=>({id:c.id,name:c.name || c.title}))]
       const ci=Math.max(0,courses.findIndex(c=>c.id===courseId)); courseId=courses[ci].id
       const tasks=[{id:'',name:'不关联任务'},...s.tasks.filter(t=>!courseId || !t.courseId || t.courseId===courseId).map(t=>({id:t.id,name:t.title}))]
-      this.setData({courses,tasks,ci,ti:Math.max(0,tasks.findIndex(t=>t.id===taskId)),total:sizeText(m.used(s.files)),count:s.files.length,rows:m.search(s.files,d.q).map(f=>({id:f.id,name:f.name,indexable:!f.detached && /\.(txt|pdf)$/i.test(f.name),sections:review.entries(s,f.id).length,sizeText:f.detached?'仅摘录 · 原件未迁移':sizeText(f.size),course:(courses.find(c=>c.id===f.courseId)||{}).name || '课程已移除',task:(s.tasks.find(t=>t.id===f.taskId)||{}).title || (f.taskId?'任务已移除':'不关联任务')}))})
+      this.setData({courses,tasks,ci,ti:Math.max(0,tasks.findIndex(t=>t.id===taskId)),folderName:folder?folder.name:'',total:sizeText(m.used(s.files)),count:s.files.length,rows:m.search(folder?s.files.filter(f=>f.courseId===folder.id):s.files,d.q).map(f=>({id:f.id,name:f.name,source:sourceName(f),indexable:!f.detached && /\.(txt|pdf)$/i.test(f.name),sections:review.entries(s,f.id).length,sizeText:f.detached?'仅摘录 · 原件未迁移':sizeText(f.size),course:(courses.find(c=>c.id===f.courseId)||{}).name || '课程已移除',task:(s.tasks.find(t=>t.id===f.taskId)||{}).title || (f.taskId?'任务已移除':'不关联任务')}))})
     } catch(e){this.setData({error:message(e)})}
   },
   query(e){this.setData({q:e.detail.value});this.refresh()},
@@ -30,11 +37,11 @@ Page({
   task(e){this.setData({ti:Number(e.detail.value)})},
   add(){
     if(this.data.busy) return
-    const {courses,tasks,ci,ti}=this.data
+    const {courses,tasks,ci,ti,sourceIndex}=this.data
     if (!courses[ci] || !tasks[ti]) return this.refresh()
     this.setData({busy:true,error:''})
     try {wx.chooseMessageFile({count:1,type:'file',success:r=>{
-      try { const id=m.save(deps(),r.tempFiles[0],courses[ci].id,tasks[ti].id);this.setData({info:'已保存原件。'});if(/\.txt$/i.test(r.tempFiles[0].name))this.indexFile(id);wx.showToast({title:'已保存到本机'}) } catch(e){this.setData({error:message(e)})} this.refresh()
+      try { const id=m.save(deps(),r.tempFiles[0],courses[ci].id,tasks[ti].id,sourceOptions[sourceIndex].id);this.setData({info:'已保存原件。'});if(/\.txt$/i.test(r.tempFiles[0].name))this.indexFile(id);wx.showToast({title:'已保存到本机'}) } catch(e){this.setData({error:message(e)})} this.refresh()
     },fail:e=>{if(!/cancel/i.test(e.errMsg)) this.setData({error:message(e)})},complete:()=>this.setData({busy:false})})} catch(e){this.setData({busy:false,error:message(e)})}
   },
   open(e){try {
