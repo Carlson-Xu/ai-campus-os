@@ -14,11 +14,11 @@
 
 安装[微信开发者工具稳定版](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)并扫码登录，然后任选一种方式取得工程：
 
-- **不装 Git：**打开[小程序分支](https://github.com/Carlson-Xu/ai-campus-os/tree/feature/course-workbench)，选 **Code → Download ZIP**。解压后找到 `wechat-native`。
+- **不装 Git：**打开[main 分支](https://github.com/Carlson-Xu/ai-campus-os/tree/main)，选 **Code → Download ZIP**。解压后找到 `wechat-native`。
 - **用 Git：**
 
   ```sh
-  git clone --branch feature/course-workbench --single-branch https://github.com/Carlson-Xu/ai-campus-os.git
+  git clone --branch main https://github.com/Carlson-Xu/ai-campus-os.git
   cd ai-campus-os/wechat-native
   ```
 
@@ -46,7 +46,7 @@
 
 ## 启用 AI 或换模型
 
-首次需要真实 AppID、微信云开发环境和权限。先看[云端部署及配额设置](cloudfunctions/campusAgent/README.md)，再按[环境变量模板](deployment/campus-agent.env.example)在**云函数环境**设置 `OPENAI_API_KEY`、`OPENAI_BASE_URL`、`OPENAI_MODEL`、`CAMPUS_AI_APPID` 和 `CAMPUS_AI_ENABLED`。客户端只在[小程序配置](miniprogram/config.js)设置云环境 ID 和开关。不要提交真实密钥，不要把密钥填在小程序里。
+首次需要真实 AppID、微信云开发环境和权限。先看[云端部署及配额设置](cloudfunctions/campusAgent/README.md)，再按[环境变量模板](deployment/campus-agent.env.example)在**云函数环境**设置 `OPENAI_API_KEY`、`OPENAI_BASE_URL`、`OPENAI_MODEL`、`CAMPUS_AI_APPID` 和 `CAMPUS_AI_ENABLED`。客户端通过 **今日安排 → 设置 → AI 连接与自检** 保存云环境 ID 和开关：先做不调用模型的云端配置自检，再按需确认一次固定文本的模型试连。保存配置不等于已经连通，详情见 [AI 连接指南](docs/AI_CONNECTION.md)。仓库 [config.js](miniprogram/config.js) 仅提供默认配置。不要提交真实密钥，不要把密钥填在小程序里。
 
 供应商须兼容非流式 Chat Completions；OCR 另需视觉输入支持。更换兼容供应商时替换完整的 URL、Key、模型 ID，不必迁移 Markdown 档案。[版本化提示词](cloudfunctions/campusAgent/prompts/v1/) 与 [API 契约](CAMPUS_AGENT.md)说明各任务的输入、输出和校验边界。
 
@@ -73,7 +73,7 @@
 
 ## 验证与文档
 
-在仓库根目录运行 `npm run test:native`，或在 `wechat-native` 目录用 Node.js 22 运行 `node --test`。本轮 **149 项原生测试通过**；另用 `miniprogram-compiler@0.2.3` 编译 **17 个 WXML、18 个 WXSS 输入通过**。仓库根目录的 `npm test` 只运行网页 Vitest 测试，避免混用两个执行器。当前未完成新分支的微信开发者工具渲染、扫码真机及真实模型验证。参见[实际验收记录](VERIFICATION.md)。
+在仓库根目录运行 `npm run test:native`，或在 `wechat-native` 目录用 Node.js 22 运行 `node --test`。本轮 **158 项原生测试通过**；另用 `miniprogram-compiler@0.2.3` 编译 **17 个 WXML、18 个 WXSS 输入通过**。仓库根目录的 `npm test` 只运行网页 Vitest 测试，避免混用两个执行器。当前未完成新分支的微信开发者工具渲染、扫码真机及真实模型验证。参见[实际验收记录](VERIFICATION.md)。
 
 - **使用者**：[测试手册](docs/TESTING.md) · [学习档案与排程](PERSONAL_ASSISTANT.md) · [复习与资料提醒](STUDY_REMINDERS.md)
 - **部署者**：[模型网关](cloudfunctions/campusAgent/README.md) · [截图识别](CAPTURE.md) · [云快照](cloudfunctions/campusSync/README.md)

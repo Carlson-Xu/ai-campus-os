@@ -1,5 +1,16 @@
 <view class="settings">
   <view class="eyebrow">个人空间 / 设置</view><view class="heading">本机数据与偏好</view><view class="sub">{{summary}}</view>
+  <view class="panel ai-panel">
+    <view class="title">AI 连接与自检</view>
+    <view class="hint">本机只保存微信云环境 ID 和开关。模型地址、模型名与 API Key 配置在云函数服务端；不要把密钥填在这里。</view>
+    <label class="ai-label" for="ai-env">微信云环境 ID</label>
+    <input id="ai-env" class="ai-input" value="{{aiEnv}}" maxlength="128" disabled="{{aiBusy}}" bindinput="aiEnv" placeholder="填写自己的云开发环境 ID" />
+    <view class="pref ai-pref"><text>启用 AI 功能入口</text><switch checked="{{aiEnabled}}" disabled="{{aiBusy}}" bindchange="aiToggle" color="#2563eb" aria-label="启用 AI 功能入口" /></view>
+    <button class="primary" disabled="{{aiBusy}}" bindtap="saveAI">保存连接配置</button>
+    <view class="row"><button disabled="{{aiBusy}}" loading="{{aiBusy}}" bindtap="checkAI">云端配置自检</button><button disabled="{{aiBusy || !aiEnabled}}" bindtap="probeAI">模型试连</button></view>
+    <view class="hint" aria-role="status">{{aiStatus}}</view>
+    <view class="hint">自检只检查身份和服务端配置；试连会请求模型。未部署 campusAgent 或未配置服务端密钥时，不会显示“已接入”。配置独立于学习记录备份，不会随备份迁移。</view>
+  </view>
   <view class="panel"><view class="title">我的学习档案</view><view class="hint">在本机维护 Markdown 习惯笔记，自己决定什么能参与排程、什么能发送给模型。</view><button disabled="{{broken || busy}}" bindtap="profile">打开学习档案</button></view>
   <view class="panel pref"><view><view class="title">学习提醒</view><view class="hint">用于应用内提醒，不申请微信推送权限。</view></view><switch checked="{{reminders}}" disabled="{{broken || busy}}" bindchange="toggle" color="#207368" aria-label="学习提醒" /></view>
   <view class="panel"><view class="title">学习记录备份</view><view class="hint">包含课表、任务、计划块、通知原文、摘录和偏好。原始附件及截图不随包迁移。导入覆盖记录，不合并；已有附件保留，但解除课程和任务关联。</view><view class="hint">恢复后的摘录以独立来源显示，可复习原文，不会绑定到同名文件。</view>

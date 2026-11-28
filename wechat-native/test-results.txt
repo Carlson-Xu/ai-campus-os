@@ -1,908 +1,966 @@
+
+> ai-campus-os@0.0.0 test:native
+> node --test "wechat-native/tests/*.test.*"
+
 TAP version 13
 # Subtest: explicit local and cloud round trips preserve exact grants, source occurrence, task eligibility and movement restrictions
 ok 1 - explicit local and cloud round trips preserve exact grants, source occurrence, task eligibility and movement restrictions
   ---
-  duration_ms: 14.4003
+  duration_ms: 13.7295
   type: 'test'
   ...
 # Subtest: pre-adaptive backup never inherits local course grants, self-study flags or movable status
 ok 2 - pre-adaptive backup never inherits local course grants, self-study flags or movable status
   ---
-  duration_ms: 2.0529
+  duration_ms: 1.8027
   type: 'test'
   ...
 # Subtest: reject malformed new fields before replacing any local record or accepting a cloud snapshot
 ok 3 - reject malformed new fields before replacing any local record or accepting a cloud snapshot
   ---
-  duration_ms: 6.254
+  duration_ms: 6.3424
   type: 'test'
   ...
 # Subtest: 跨日分配，精确到 deadline；只计未来已排分钟，不假定过去或进行中已完成
 ok 4 - 跨日分配，精确到 deadline；只计未来已排分钟，不假定过去或进行中已完成
   ---
-  duration_ms: 24.9458
+  duration_ms: 21.081
   type: 'test'
   ...
 # Subtest: 调课按真实日期，显式授权只可在该单次课子窗排自习任务且保留来源/教室
 ok 5 - 调课按真实日期，显式授权只可在该单次课子窗排自习任务且保留来源/教室
   ---
-  duration_ms: 5.4548
+  duration_ms: 5.0945
   type: 'test'
   ...
 # Subtest: 急事仅替换冲突的本引擎未来块；重排至截止时间并说明缺口
 ok 6 - 急事仅替换冲突的本引擎未来块；重排至截止时间并说明缺口
   ---
-  duration_ms: 1.2257
+  duration_ms: 1.5147
   type: 'test'
   ...
 # Subtest: 固定课（含许可窗）、固定手动块、已开始本引擎块、睡眠拒绝急事；无部分写入
 ok 7 - 固定课（含许可窗）、固定手动块、已开始本引擎块、睡眠拒绝急事；无部分写入
   ---
-  duration_ms: 2.4958
+  duration_ms: 2.9276
   type: 'test'
   ...
 # Subtest: Markdown结构化偏好/禁止、任务目标与窗口外缺口：禁止优先，不解释自由文本
 ok 8 - Markdown结构化偏好/禁止、任务目标与窗口外缺口：禁止优先，不解释自由文本
   ---
-  duration_ms: 7.0722
+  duration_ms: 3.7214
   type: 'test'
   ...
 # Subtest: 应用在事务内重算：拒绝陈旧来源、任务、更改预览、已开始、ID 碰撞；均不写入
 ok 9 - 应用在事务内重算：拒绝陈旧来源、任务、更改预览、已开始、ID 碰撞；均不写入
   ---
-  duration_ms: 3.0475
+  duration_ms: 2.2148
+  type: 'test'
+  ...
+# Subtest: connection settings persist only environment/switch, independently of learning records
+ok 10 - connection settings persist only environment/switch, independently of learning records
+  ---
+  duration_ms: 3.3597
+  type: 'test'
+  ...
+# Subtest: invalid credentials/URL fields and failed writes cannot replace a valid runtime choice
+ok 11 - invalid credentials/URL fields and failed writes cannot replace a valid runtime choice
+  ---
+  duration_ms: 0.8408
+  type: 'test'
+  ...
+# Subtest: startup restores local configuration without invoking a model
+ok 12 - startup restores local configuration without invoking a model
+  ---
+  duration_ms: 2.3411
+  type: 'test'
+  ...
+# Subtest: cloud status validates identity/config but never consumes quota or calls provider
+ok 13 - cloud status validates identity/config but never consumes quota or calls provider
+  ---
+  duration_ms: 2.0169
+  type: 'test'
+  ...
+# Subtest: model probe uses fixed text and quotas, validates output, and redacts failures
+ok 14 - model probe uses fixed text and quotas, validates output, and redacts failures
+  ---
+  duration_ms: 1.6689
+  type: 'test'
+  ...
+# Subtest: real loopback probe exercises production HTTP path and returns no upstream details
+ok 15 - real loopback probe exercises production HTTP path and returns no upstream details
+  ---
+  duration_ms: 98.2719
+  type: 'test'
+  ...
+# Subtest: client checks route to saved environment, accept status while disabled, and reject fake replies
+ok 16 - client checks route to saved environment, accept status while disabled, and reject fake replies
+  ---
+  duration_ms: 1.8451
+  type: 'test'
+  ...
+# Subtest: settings distinguish failed writes from saved configuration and SDK/dialog failures
+ok 17 - settings distinguish failed writes from saved configuration and SDK/dialog failures
+  ---
+  duration_ms: 6.6639
+  type: 'test'
+  ...
+# Subtest: settings require saving, probe confirmation, and ignore responses after leaving
+ok 18 - settings require saving, probe confirmation, and ignore responses after leaving
+  ---
+  duration_ms: 2.3485
   type: 'test'
   ...
 # Subtest: 演示源自动入箱→课程归档与原文→重复事件→人工确认→约束内的已确认计划
-ok 10 - 演示源自动入箱→课程归档与原文→重复事件→人工确认→约束内的已确认计划
+ok 19 - 演示源自动入箱→课程归档与原文→重复事件→人工确认→约束内的已确认计划
   ---
-  duration_ms: 27.9958
+  duration_ms: 27.6137
   type: 'test'
   ...
 # Subtest: 相同原文不等于相同来源；未配置环境也不初始化或调用云服务
-ok 11 - 相同原文不等于相同来源；未配置环境也不初始化或调用云服务
+ok 20 - 相同原文不等于相同来源；未配置环境也不初始化或调用云服务
   ---
-  duration_ms: 3.7781
+  duration_ms: 3.6693
   type: 'test'
   ...
 # Subtest: round trip preserves learning data, not local capabilities or false file links
-ok 12 - round trip preserves learning data, not local capabilities or false file links
+ok 21 - round trip preserves learning data, not local capabilities or false file links
   ---
-  duration_ms: 5.7657
+  duration_ms: 4.6127
   type: 'test'
   ...
 # Subtest: unknown format, missing fields, unknown fields, paths, and broken excerpt refs fail before writing
-ok 13 - unknown format, missing fields, unknown fields, paths, and broken excerpt refs fail before writing
+ok 22 - unknown format, missing fields, unknown fields, paths, and broken excerpt refs fail before writing
   ---
-  duration_ms: 2.3396
+  duration_ms: 1.8884
   type: 'test'
   ...
 # Subtest: stale signatures cannot attribute text to a replaced local file
-ok 14 - stale signatures cannot attribute text to a replaced local file
+ok 23 - stale signatures cannot attribute text to a replaced local file
   ---
-  duration_ms: 0.6449
+  duration_ms: 0.663
   type: 'test'
   ...
 # Subtest: optional class periods round-trip and reject invalid or untrusted fields
-ok 15 - optional class periods round-trip and reject invalid or untrusted fields
+ok 24 - optional class periods round-trip and reject invalid or untrusted fields
   ---
-  duration_ms: 2.1398
+  duration_ms: 2.2189
   type: 'test'
   ...
 # Subtest: page only replaces after confirmation and does not persist failed imports
-ok 16 - page only replaces after confirmation and does not persist failed imports
+ok 25 - page only replaces after confirmation and does not persist failed imports
   ---
-  duration_ms: 4.6539
+  duration_ms: 8.09
   type: 'test'
   ...
 # Subtest: corrupt raw survives cancellation; explicit reset only cleans own key and fixed paths
-ok 17 - corrupt raw survives cancellation; explicit reset only cleans own key and fixed paths
+ok 26 - corrupt raw survives cancellation; explicit reset only cleans own key and fixed paths
   ---
-  duration_ms: 2.2438
+  duration_ms: 2.9992
   type: 'test'
   ...
 # Subtest: all five modes validate strict requests and responses, including inline visual messages
-ok 18 - all five modes validate strict requests and responses, including inline visual messages
+ok 27 - all five modes validate strict requests and responses, including inline visual messages
   ---
-  duration_ms: 6.8353
+  duration_ms: 6.5998
   type: 'test'
   ...
 # Subtest: reject fabricated quotes, unprovided IDs, repeated plan slots, invalid classification
-ok 19 - reject fabricated quotes, unprovided IDs, repeated plan slots, invalid classification
+ok 28 - reject fabricated quotes, unprovided IDs, repeated plan slots, invalid classification
   ---
-  duration_ms: 0.9596
+  duration_ms: 0.7988
   type: 'test'
   ...
 # Subtest: image gate rejects external URLs, mismatched type, invalid size/dimensions and noncanonical encoding
-ok 20 - image gate rejects external URLs, mismatched type, invalid size/dimensions and noncanonical encoding
+ok 29 - image gate rejects external URLs, mismatched type, invalid size/dimensions and noncanonical encoding
   ---
-  duration_ms: 2.3362
+  duration_ms: 1.5573
   type: 'test'
   ...
 # Subtest: untrusted materials remain only in user message; absent credentials, forged identity and quota errors never call model
-ok 21 - untrusted materials remain only in user message; absent credentials, forged identity and quota errors never call model
+ok 30 - untrusted materials remain only in user message; absent credentials, forged identity and quota errors never call model
   ---
-  duration_ms: 1.2174
+  duration_ms: 2.0831
   type: 'test'
   ...
 # Subtest: two independently uploaded functions use identical shared runtime; corrupted quota rows fail closed
-ok 22 - two independently uploaded functions use identical shared runtime; corrupted quota rows fail closed
+ok 31 - two independently uploaded functions use identical shared runtime; corrupted quota rows fail closed
   ---
-  duration_ms: 2.4828
+  duration_ms: 2.6555
   type: 'test'
   ...
 # Subtest: HTTP completion aborts stalled provider requests at the configured deadline
-ok 23 - HTTP completion aborts stalled provider requests at the configured deadline
+ok 32 - HTTP completion aborts stalled provider requests at the configured deadline
   ---
-  duration_ms: 1.8899
+  duration_ms: 1.9154
   type: 'test'
   ...
 # Subtest: client disabled by default; actual wx return is unwrapped; no simulated response on failures
-ok 24 - client disabled by default; actual wx return is unwrapped; no simulated response on failures
+ok 33 - client disabled by default; actual wx return is unwrapped; no simulated response on failures
   ---
-  duration_ms: 3.721
+  duration_ms: 5.0752
   type: 'test'
   ...
 # Subtest: strict event schema; no client-supplied identity, endpoint, or model
-ok 25 - strict event schema; no client-supplied identity, endpoint, or model
+ok 34 - strict event schema; no client-supplied identity, endpoint, or model
   ---
-  duration_ms: 1.6314
+  duration_ms: 1.6486
   type: 'test'
   ...
 # Subtest: strict generated schema; ambiguous dates cannot become a precise deadline
-ok 26 - strict generated schema; ambiguous dates cannot become a precise deadline
+ok 35 - strict generated schema; ambiguous dates cannot become a precise deadline
   ---
-  duration_ms: 4.9749
+  duration_ms: 4.1413
   type: 'test'
   ...
 # Subtest: reserves before upstream, uses trusted context, never exposes upstream messages
-ok 27 - reserves before upstream, uses trusted context, never exposes upstream messages
+ok 36 - reserves before upstream, uses trusted context, never exposes upstream messages
   ---
-  duration_ms: 2.8213
+  duration_ms: 1.8342
   type: 'test'
   ...
 # Subtest: transaction mutation enforces per-user cooldown, user/global caps, UTC day rotation
-ok 28 - transaction mutation enforces per-user cooldown, user/global caps, UTC day rotation
+ok 37 - transaction mutation enforces per-user cooldown, user/global caps, UTC day rotation
   ---
-  duration_ms: 0.956
+  duration_ms: 0.9966
   type: 'test'
   ...
 # Subtest: HTTP client caps body stream and rejects truncated model output
-ok 29 - HTTP client caps body stream and rejects truncated model output
+ok 38 - HTTP client caps body stream and rejects truncated model output
   ---
-  duration_ms: 37.4984
+  duration_ms: 34.2209
   type: 'test'
   ...
 # Subtest: first write, cross-account isolation, concurrent stale update and delete/recreate ABA
-ok 30 - first write, cross-account isolation, concurrent stale update and delete/recreate ABA
+ok 39 - first write, cross-account isolation, concurrent stale update and delete/recreate ABA
   ---
-  duration_ms: 9.2857
+  duration_ms: 7.8609
   type: 'test'
   ...
 # Subtest: reject identities, unknown fields, bad schema, versions and excess UTF-8 bytes
-ok 31 - reject identities, unknown fields, bad schema, versions and excess UTF-8 bytes
+ok 40 - reject identities, unknown fields, bad schema, versions and excess UTF-8 bytes
   ---
-  duration_ms: 1.3464
+  duration_ms: 1.3682
   type: 'test'
   ...
 # Subtest: client uses backup projection, excludes sensitive assets and retains local materials on restore
-ok 32 - client uses backup projection, excludes sensitive assets and retains local materials on restore
+ok 41 - client uses backup projection, excludes sensitive assets and retains local materials on restore
   ---
-  duration_ms: 2.6487
+  duration_ms: 2.6004
   type: 'test'
   ...
 # Subtest: page is manual only; cancel restore/delete never changes either side
-ok 33 - page is manual only; cancel restore/delete never changes either side
+ok 42 - page is manual only; cancel restore/delete never changes either side
   ---
-  duration_ms: 2.9676
+  duration_ms: 2.9291
   type: 'test'
   ...
 # Subtest: self-contained deployable protocol matches local implementation
-ok 34 - self-contained deployable protocol matches local implementation
+ok 43 - self-contained deployable protocol matches local implementation
   ---
-  duration_ms: 2.4153
+  duration_ms: 2.3965
   type: 'test'
   ...
 # Subtest: select or photograph, preview, transcribe and persist once without creating tasks
-ok 35 - select or photograph, preview, transcribe and persist once without creating tasks
+ok 44 - select or photograph, preview, transcribe and persist once without creating tasks
   ---
-  duration_ms: 8.6348
+  duration_ms: 7.5061
   type: 'test'
   ...
 # Subtest: repeated notice adds source without duplicating candidates
-ok 36 - repeated notice adds source without duplicating candidates
+ok 45 - repeated notice adds source without duplicating candidates
   ---
-  duration_ms: 1.8696
+  duration_ms: 1.4645
   type: 'test'
   ...
 # Subtest: failed/cancelled replacement keeps prior preview and exact text
-ok 37 - failed/cancelled replacement keeps prior preview and exact text
+ok 46 - failed/cancelled replacement keeps prior preview and exact text
   ---
-  duration_ms: 1.3121
+  duration_ms: 0.7098
   type: 'test'
   ...
 # Subtest: store failure rolls back local copy and enables retry with same draft
-ok 38 - store failure rolls back local copy and enables retry with same draft
+ok 47 - store failure rolls back local copy and enables retry with same draft
   ---
-  duration_ms: 1.4178
+  duration_ms: 1.0064
   type: 'test'
   ...
 # Subtest: blank input, missing image and copy failure do not write notices
-ok 39 - blank input, missing image and copy failure do not write notices
+ok 48 - blank input, missing image and copy failure do not write notices
   ---
-  duration_ms: 0.7288
+  duration_ms: 0.5309
   type: 'test'
   ...
 # Subtest: configured is not consent: decline never sends or saves; demo is isolated
-ok 40 - configured is not consent: decline never sends or saves; demo is isolated
+ok 49 - configured is not consent: decline never sends or saves; demo is isolated
   ---
-  duration_ms: 2.9145
+  duration_ms: 2.478
   type: 'test'
   ...
 # Subtest: consented OCR calls campusAgent once and opens exact saved notice for review
-ok 41 - consented OCR calls campusAgent once and opens exact saved notice for review
+ok 50 - consented OCR calls campusAgent once and opens exact saved notice for review
   ---
-  duration_ms: 2.9528
+  duration_ms: 1.829
   type: 'test'
   ...
 # Subtest: replace during OCR discards stale result without double import
-ok 42 - replace during OCR discards stale result without double import
+ok 51 - replace during OCR discards stale result without double import
   ---
-  duration_ms: 9.5296
+  duration_ms: 8.548
   type: 'test'
   ...
 # Subtest: manual takeover or unload rejects in-flight result
-ok 43 - manual takeover or unload rejects in-flight result
+ok 52 - manual takeover or unload rejects in-flight result
   ---
-  duration_ms: 2.731
+  duration_ms: 2.6436
   type: 'test'
   ...
 # Subtest: oversize image, malformed OCR or cloud failure preserve editable source
-ok 44 - oversize image, malformed OCR or cloud failure preserve editable source
+ok 53 - oversize image, malformed OCR or cloud failure preserve editable source
   ---
-  duration_ms: 1.1727
+  duration_ms: 1.2879
   type: 'test'
   ...
 # Subtest: storage failure after OCR can be retried without resending image
-ok 45 - storage failure after OCR can be retried without resending image
+ok 54 - storage failure after OCR can be retried without resending image
   ---
-  duration_ms: 1.5402
+  duration_ms: 1.1477
   type: 'test'
   ...
-# (node:31056) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (node:12228) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: closed adapter registry, immutable demo event, standalone course archive and editable reminder
-ok 46 - closed adapter registry, immutable demo event, standalone course archive and editable reminder
+ok 55 - closed adapter registry, immutable demo event, standalone course archive and editable reminder
   ---
-  duration_ms: 7.4895
+  duration_ms: 5.7505
   type: 'test'
   ...
 # Subtest: debounce coalesces input before and after a pause, ignores blank, preserves reviewed records
-ok 47 - debounce coalesces input before and after a pause, ignores blank, preserves reviewed records
+ok 56 - debounce coalesces input before and after a pause, ignores blank, preserves reviewed records
   ---
-  duration_ms: 9.7774
+  duration_ms: 7.9191
   type: 'test'
   ...
 # Subtest: classification is opt-in, minimal and ignored after manual override or changed text
-ok 48 - classification is opt-in, minimal and ignored after manual override or changed text
+ok 57 - classification is opt-in, minimal and ignored after manual override or changed text
   ---
-  duration_ms: 7.372
+  duration_ms: 5.7124
   type: 'test'
   ...
 # Subtest: ambiguous course/date stays unassigned
-ok 49 - ambiguous course/date stays unassigned
+ok 58 - ambiguous course/date stays unassigned
   ---
-  duration_ms: 0.3216
+  duration_ms: 0.2666
   type: 'test'
   ...
 # Subtest: 配置预检不联网、不泄漏 Key，切换文本供应商不能混用旧密钥
-ok 50 - 配置预检不联网、不泄漏 Key，切换文本供应商不能混用旧密钥
+ok 59 - 配置预检不联网、不泄漏 Key，切换文本供应商不能混用旧密钥
   ---
-  duration_ms: 3.224
+  duration_ms: 3.1718
   type: 'test'
   ...
 # Subtest: course ID, not course name, selects rule, exceptions, tasks, files and original notices
-ok 51 - course ID, not course name, selects rule, exceptions, tasks, files and original notices
+ok 60 - course ID, not course name, selects rule, exceptions, tasks, files and original notices
   ---
-  duration_ms: 34.8774
+  duration_ms: 35.9516
   type: 'test'
   ...
 # Subtest: opening uses latest task ownership and private file preview policy
-ok 52 - opening uses latest task ownership and private file preview policy
+ok 61 - opening uses latest task ownership and private file preview policy
   ---
-  duration_ms: 3.522
+  duration_ms: 4.4677
   type: 'test'
   ...
 # Subtest: a missing route ID or deleted course does not show stale related data
-ok 53 - a missing route ID or deleted course does not show stale related data
+ok 62 - a missing route ID or deleted course does not show stale related data
   ---
-  duration_ms: 3.2101
+  duration_ms: 2.057
   type: 'test'
   ...
 # Subtest: archive uses rule ID, never conflates same-name classes and filters common source tags across types
-ok 54 - archive uses rule ID, never conflates same-name classes and filters common source tags across types
+ok 63 - archive uses rule ID, never conflates same-name classes and filters common source tags across types
   ---
-  duration_ms: 22.1945
+  duration_ms: 16.8059
   type: 'test'
   ...
 # Subtest: four distinct uses call review with text and temporary IDs only; PDF without excerpts is excluded
-ok 55 - four distinct uses call review with text and temporary IDs only; PDF without excerpts is excluded
+ok 64 - four distinct uses call review with text and temporary IDs only; PDF without excerpts is excluded
   ---
-  duration_ms: 5.1311
+  duration_ms: 4.0446
   type: 'test'
   ...
 # Subtest: answer provenance must match the sent chunk and live record, location supplied locally
-ok 56 - answer provenance must match the sent chunk and live record, location supplied locally
+ok 65 - answer provenance must match the sent chunk and live record, location supplied locally
   ---
-  duration_ms: 3.2717
+  duration_ms: 1.2464
   type: 'test'
   ...
 # Subtest: large notices send a bounded verbatim sample and preserve surrogate pairs
-ok 57 - large notices send a bounded verbatim sample and preserve surrogate pairs
+ok 66 - large notices send a bounded verbatim sample and preserve surrogate pairs
   ---
-  duration_ms: 0.756
+  duration_ms: 0.3158
   type: 'test'
   ...
 # Subtest: course page filters entries, opens offline evidence, and honors review consent
-ok 58 - course page filters entries, opens offline evidence, and honors review consent
+ok 67 - course page filters entries, opens offline evidence, and honors review consent
   ---
-  duration_ms: 8.8187
+  duration_ms: 7.5777
   type: 'test'
   ...
 # Subtest: local UTF-8 text preview also works with cloud disabled
-ok 59 - local UTF-8 text preview also works with cloud disabled
+ok 68 - local UTF-8 text preview also works with cloud disabled
   ---
-  duration_ms: 3.8593
+  duration_ms: 2.8913
   type: 'test'
   ...
 # Subtest: changing source or live evidence prevents stale sends or rendering
-ok 60 - changing source or live evidence prevents stale sends or rendering
+ok 69 - changing source or live evidence prevents stale sends or rendering
   ---
-  duration_ms: 3.422
+  duration_ms: 3.2426
   type: 'test'
   ...
 # Subtest: switching course sections invalidates pending summary consent and late responses
-ok 61 - switching course sections invalidates pending summary consent and late responses
+ok 70 - switching course sections invalidates pending summary consent and late responses
   ---
-  duration_ms: 3.2079
+  duration_ms: 2.9766
   type: 'test'
   ...
 # Subtest: cloud contract mirrors client; example results stay drafts until separately accepted
-ok 62 - cloud contract mirrors client; example results stay drafts until separately accepted
+ok 71 - cloud contract mirrors client; example results stay drafts until separately accepted
   ---
-  duration_ms: 7.5422
+  duration_ms: 6.8464
   type: 'test'
   ...
 # Subtest: deployed gateway routes habit JSON with isolated trusted prompt
-ok 63 - deployed gateway routes habit JSON with isolated trusted prompt
+ok 72 - deployed gateway routes habit JSON with isolated trusted prompt
   ---
-  duration_ms: 5.1479
+  duration_ms: 5.9578
   type: 'test'
   ...
 # Subtest: reject fake quotes, guessed time, one-off, unsupported fields or authorization
-ok 64 - reject fake quotes, guessed time, one-off, unsupported fields or authorization
+ok 73 - reject fake quotes, guessed time, one-off, unsupported fields or authorization
   ---
-  duration_ms: 2.3152
+  duration_ms: 2.2816
   type: 'test'
   ...
 # Subtest: offline quote preserves content as inert text even with injected Markdown
-ok 65 - offline quote preserves content as inert text even with injected Markdown
+ok 74 - offline quote preserves content as inert text even with injected Markdown
   ---
-  duration_ms: 0.7184
+  duration_ms: 0.6991
   type: 'test'
   ...
 # Subtest: page invokes real gateway contract without profile, respects reject and stale replies
-ok 66 - page invokes real gateway contract without profile, respects reject and stale replies
+ok 75 - page invokes real gateway contract without profile, respects reject and stale replies
   ---
-  duration_ms: 4.9419
+  duration_ms: 5.1742
   type: 'test'
   ...
 # Subtest: 原文可移植；只投影合法时间，不发送自由文本/指令
-ok 67 - 原文可移植；只投影合法时间，不发送自由文本/指令
+ok 76 - 原文可移植；只投影合法时间，不发送自由文本/指令
   ---
-  duration_ms: 3.9315
+  duration_ms: 3.2949
   type: 'test'
   ...
 # Subtest: 不推断自然语言或执行围栏示例；列出无效时间行号，工作日/重复日期检查
-ok 68 - 不推断自然语言或执行围栏示例；列出无效时间行号，工作日/重复日期检查
+ok 77 - 不推断自然语言或执行围栏示例；列出无效时间行号，工作日/重复日期检查
   ---
-  duration_ms: 1.0507
+  duration_ms: 0.6064
   type: 'test'
   ...
 # Subtest: 云端片段必须是本次明确同意的有限原文
-ok 69 - 云端片段必须是本次明确同意的有限原文
+ok 78 - 云端片段必须是本次明确同意的有限原文
   ---
-  duration_ms: 0.5448
+  duration_ms: 0.6144
   type: 'test'
   ...
 # Subtest: 文件预览和取消不覆盖；确认进草稿，保存再持久化，真正 .md 和剪贴板均无损
-ok 70 - 文件预览和取消不覆盖；确认进草稿，保存再持久化，真正 .md 和剪贴板均无损
+ok 79 - 文件预览和取消不覆盖；确认进草稿，保存再持久化，真正 .md 和剪贴板均无损
   ---
-  duration_ms: 6.025
+  duration_ms: 7.1268
   type: 'test'
   ...
 # Subtest: 竞争写入拒绝覆盖；日常输入换行不会偷偷添加禁止规则
-ok 71 - 竞争写入拒绝覆盖；日常输入换行不会偷偷添加禁止规则
+ok 80 - 竞争写入拒绝覆盖；日常输入换行不会偷偷添加禁止规则
   ---
-  duration_ms: 2.5709
+  duration_ms: 2.8975
   type: 'test'
   ...
 # Subtest: 自动索引可以追溯行/页；再次提取不重复，文件失效不写
-ok 72 - 自动索引可以追溯行/页；再次提取不重复，文件失效不写
+ok 81 - 自动索引可以追溯行/页；再次提取不重复，文件失效不写
   ---
-  duration_ms: 2.2262
+  duration_ms: 2.6234
   type: 'test'
   ...
 # Subtest: copies from chat into private namespace and associates task course
-ok 73 - copies from chat into private namespace and associates task course
+ok 82 - copies from chat into private namespace and associates task course
   ---
-  duration_ms: 5.7614
+  duration_ms: 3.6093
   type: 'test'
   ...
 # Subtest: write failures roll back file operations
-ok 74 - write failures roll back file operations
+ok 83 - write failures roll back file operations
   ---
-  duration_ms: 0.6376
+  duration_ms: 0.3416
   type: 'test'
   ...
 # Subtest: quota, traversal, foreign or missing local file
-ok 75 - quota, traversal, foreign or missing local file
+ok 84 - quota, traversal, foreign or missing local file
   ---
-  duration_ms: 0.4827
+  duration_ms: 0.2635
   type: 'test'
   ...
 # Subtest: shared preview rejects detached, foreign, missing or unsupported files and reports WeChat errors
-ok 76 - shared preview rejects detached, foreign, missing or unsupported files and reports WeChat errors
+ok 85 - shared preview rejects detached, foreign, missing or unsupported files and reports WeChat errors
   ---
-  duration_ms: 2.2226
+  duration_ms: 1.7584
   type: 'test'
   ...
 # Subtest: legacy v1 is migrated without any write on read; failure preserves original bytes
-ok 77 - legacy v1 is migrated without any write on read; failure preserves original bytes
+ok 86 - legacy v1 is migrated without any write on read; failure preserves original bytes
   ---
-  duration_ms: 7.6214
+  duration_ms: 5.9508
   type: 'test'
   ...
 # Subtest: local round trip retains provenance only on exact file, excerpt, page and quote match
-ok 78 - local round trip retains provenance only on exact file, excerpt, page and quote match
+ok 87 - local round trip retains provenance only on exact file, excerpt, page and quote match
   ---
-  duration_ms: 6.1439
+  duration_ms: 4.5606
   type: 'test'
   ...
 # Subtest: new collection metadata and kinds round trip locally and through deployed cloud decoder; private records never do
-ok 79 - new collection metadata and kinds round trip locally and through deployed cloud decoder; private records never do
+ok 88 - new collection metadata and kinds round trip locally and through deployed cloud decoder; private records never do
   ---
-  duration_ms: 12.5601
+  duration_ms: 13.0943
   type: 'test'
   ...
 # Subtest: registered routes and tab icons exist
-ok 80 - registered routes and tab icons exist
+ok 89 - registered routes and tab icons exist
   ---
-  duration_ms: 2.7687
+  duration_ms: 2.983
   type: 'test'
   ...
 # Subtest: pages/home/index: files and literal WXML event handlers
-ok 81 - pages/home/index: files and literal WXML event handlers
+ok 90 - pages/home/index: files and literal WXML event handlers
   ---
-  duration_ms: 13.4453
+  duration_ms: 12.5384
   type: 'test'
   ...
 # Subtest: pages/courses/index: files and literal WXML event handlers
-ok 82 - pages/courses/index: files and literal WXML event handlers
+ok 91 - pages/courses/index: files and literal WXML event handlers
   ---
-  duration_ms: 4.8356
+  duration_ms: 4.4881
   type: 'test'
   ...
 # Subtest: pages/tasks/index: files and literal WXML event handlers
-ok 83 - pages/tasks/index: files and literal WXML event handlers
+ok 92 - pages/tasks/index: files and literal WXML event handlers
   ---
-  duration_ms: 5.9572
+  duration_ms: 6.0499
   type: 'test'
   ...
 # Subtest: pages/planner/index: files and literal WXML event handlers
-ok 84 - pages/planner/index: files and literal WXML event handlers
-  ---
-  duration_ms: 3.5225
-  type: 'test'
-  ...
-# Subtest: pages/inbox/index: files and literal WXML event handlers
-ok 85 - pages/inbox/index: files and literal WXML event handlers
-  ---
-  duration_ms: 3.5035
-  type: 'test'
-  ...
-# Subtest: pages/files/index: files and literal WXML event handlers
-ok 86 - pages/files/index: files and literal WXML event handlers
-  ---
-  duration_ms: 4.8526
-  type: 'test'
-  ...
-# Subtest: pages/review/index: files and literal WXML event handlers
-ok 87 - pages/review/index: files and literal WXML event handlers
-  ---
-  duration_ms: 3.4569
-  type: 'test'
-  ...
-# Subtest: pages/capture/index: files and literal WXML event handlers
-ok 88 - pages/capture/index: files and literal WXML event handlers
-  ---
-  duration_ms: 2.9835
-  type: 'test'
-  ...
-# Subtest: pages/settings/index: files and literal WXML event handlers
-ok 89 - pages/settings/index: files and literal WXML event handlers
+ok 93 - pages/planner/index: files and literal WXML event handlers
   ---
   duration_ms: 3.5492
   type: 'test'
   ...
-# Subtest: pages/sync/index: files and literal WXML event handlers
-ok 90 - pages/sync/index: files and literal WXML event handlers
+# Subtest: pages/inbox/index: files and literal WXML event handlers
+ok 94 - pages/inbox/index: files and literal WXML event handlers
   ---
-  duration_ms: 3.7998
+  duration_ms: 3.4835
+  type: 'test'
+  ...
+# Subtest: pages/files/index: files and literal WXML event handlers
+ok 95 - pages/files/index: files and literal WXML event handlers
+  ---
+  duration_ms: 5.6557
+  type: 'test'
+  ...
+# Subtest: pages/review/index: files and literal WXML event handlers
+ok 96 - pages/review/index: files and literal WXML event handlers
+  ---
+  duration_ms: 2.932
+  type: 'test'
+  ...
+# Subtest: pages/capture/index: files and literal WXML event handlers
+ok 97 - pages/capture/index: files and literal WXML event handlers
+  ---
+  duration_ms: 2.1106
+  type: 'test'
+  ...
+# Subtest: pages/settings/index: files and literal WXML event handlers
+ok 98 - pages/settings/index: files and literal WXML event handlers
+  ---
+  duration_ms: 3.0778
+  type: 'test'
+  ...
+# Subtest: pages/sync/index: files and literal WXML event handlers
+ok 99 - pages/sync/index: files and literal WXML event handlers
+  ---
+  duration_ms: 2.6066
   type: 'test'
   ...
 # Subtest: pages/course-detail/index: files and literal WXML event handlers
-ok 91 - pages/course-detail/index: files and literal WXML event handlers
+ok 100 - pages/course-detail/index: files and literal WXML event handlers
   ---
-  duration_ms: 4.2785
+  duration_ms: 2.8388
   type: 'test'
   ...
 # Subtest: pages/channels/index: files and literal WXML event handlers
-ok 92 - pages/channels/index: files and literal WXML event handlers
+ok 101 - pages/channels/index: files and literal WXML event handlers
   ---
-  duration_ms: 2.4048
+  duration_ms: 1.9149
   type: 'test'
   ...
 # Subtest: pages/pdf-import/index: files and literal WXML event handlers
-ok 93 - pages/pdf-import/index: files and literal WXML event handlers
+ok 102 - pages/pdf-import/index: files and literal WXML event handlers
   ---
-  duration_ms: 2.6999
+  duration_ms: 1.9677
   type: 'test'
   ...
 # Subtest: pages/reminders/index: files and literal WXML event handlers
-ok 94 - pages/reminders/index: files and literal WXML event handlers
+ok 103 - pages/reminders/index: files and literal WXML event handlers
   ---
-  duration_ms: 2.3725
+  duration_ms: 1.8983
   type: 'test'
   ...
 # Subtest: pages/profile/index: files and literal WXML event handlers
-ok 95 - pages/profile/index: files and literal WXML event handlers
+ok 104 - pages/profile/index: files and literal WXML event handlers
   ---
-  duration_ms: 2.7622
+  duration_ms: 2.2771
   type: 'test'
   ...
 # Subtest: pages/adaptive/index: files and literal WXML event handlers
-ok 96 - pages/adaptive/index: files and literal WXML event handlers
+ok 105 - pages/adaptive/index: files and literal WXML event handlers
   ---
-  duration_ms: 2.8524
+  duration_ms: 2.0213
   type: 'test'
   ...
 # Subtest: pages/habit-interview/index: files and literal WXML event handlers
-ok 97 - pages/habit-interview/index: files and literal WXML event handlers
+ok 106 - pages/habit-interview/index: files and literal WXML event handlers
   ---
-  duration_ms: 4.0575
+  duration_ms: 4.6248
   type: 'test'
   ...
-# (node:24772) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (node:4484) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: 补课单次许可 → 次晨截止 → 急事挤出 20 分钟；历史计划不是完成证据
-ok 98 - 补课单次许可 → 次晨截止 → 急事挤出 20 分钟；历史计划不是完成证据
+ok 107 - 补课单次许可 → 次晨截止 → 急事挤出 20 分钟；历史计划不是完成证据
   ---
-  duration_ms: 39.7468
+  duration_ms: 33.2781
   type: 'test'
   ...
 # Subtest: 更换服务端模型后仍使用同一本地方案；只有当次确认的连续原文可出设备
-ok 99 - 更换服务端模型后仍使用同一本地方案；只有当次确认的连续原文可出设备
+ok 108 - 更换服务端模型后仍使用同一本地方案；只有当次确认的连续原文可出设备
   ---
-  duration_ms: 33.7676
+  duration_ms: 33.7754
   type: 'test'
   ...
 # Subtest: real loopback: independent providers, actual Bearer/path/model, visual payload and strict plan schema
-ok 100 - real loopback: independent providers, actual Bearer/path/model, visual payload and strict plan schema
+ok 109 - real loopback: independent providers, actual Bearer/path/model, visual payload and strict plan schema
   ---
-  duration_ms: 169.2276
+  duration_ms: 129.8247
   type: 'test'
   ...
 # Subtest: real loopback: stalled upstream is aborted and only public error returned (no retry)
-ok 101 - real loopback: stalled upstream is aborted and only public error returned (no retry)
+ok 110 - real loopback: stalled upstream is aborted and only public error returned (no retry)
   ---
-  duration_ms: 10013.787
+  duration_ms: 10028.9626
   type: 'test'
   ...
 # Subtest: never mix provider credentials on partial config; require secure trusted URLs
-ok 102 - never mix provider credentials on partial config; require secure trusted URLs
+ok 111 - never mix provider credentials on partial config; require secure trusted URLs
   ---
-  duration_ms: 0.8804
+  duration_ms: 2.9219
   type: 'test'
   ...
 # Subtest: 本地关键词检索与提纲引用逐字原文和位置，不为未命中项生成答案
-ok 103 - 本地关键词检索与提纲引用逐字原文和位置，不为未命中项生成答案
+ok 112 - 本地关键词检索与提纲引用逐字原文和位置，不为未命中项生成答案
   ---
-  duration_ms: 2.1629
+  duration_ms: 2.0286
   type: 'test'
   ...
 # Subtest: 同名文件、删除、重复编号和替换后的来源不会错引
-ok 104 - 同名文件、删除、重复编号和替换后的来源不会错引
+ok 113 - 同名文件、删除、重复编号和替换后的来源不会错引
   ---
-  duration_ms: 0.4791
+  duration_ms: 0.3375
   type: 'test'
   ...
 # Subtest: 校验页码、摘录长度及编号
-ok 105 - 校验页码、摘录长度及编号
+ok 114 - 校验页码、摘录长度及编号
   ---
-  duration_ms: 1.2441
+  duration_ms: 0.9236
   type: 'test'
   ...
 # Subtest: 复习页切换同名来源会清空草稿，删除来源后重新显示不会保留旧引用
-ok 106 - 复习页切换同名来源会清空草稿，删除来源后重新显示不会保留旧引用
+ok 115 - 复习页切换同名来源会清空草稿，删除来源后重新显示不会保留旧引用
   ---
-  duration_ms: 9.9323
+  duration_ms: 8.0828
   type: 'test'
   ...
 # Subtest: 限量读取 UTF-8 TXT，支持 BOM 与中文，拒绝损坏编码和二进制
-ok 107 - 限量读取 UTF-8 TXT，支持 BOM 与中文，拒绝损坏编码和二进制
+ok 116 - 限量读取 UTF-8 TXT，支持 BOM 与中文，拒绝损坏编码和二进制
   ---
-  duration_ms: 1.5695
+  duration_ms: 1.2008
   type: 'test'
   ...
 # Subtest: 非 TXT、伪造路径不调用文件系统
-ok 108 - 非 TXT、伪造路径不调用文件系统
+ok 117 - 非 TXT、伪造路径不调用文件系统
   ---
-  duration_ms: 0.3303
+  duration_ms: 0.2709
   type: 'test'
   ...
 # Subtest: 学期必须从有效周一开始；日期不能自动溢出
-ok 109 - 学期必须从有效周一开始；日期不能自动溢出
+ok 118 - 学期必须从有效周一开始；日期不能自动溢出
   ---
-  duration_ms: 3.6415
+  duration_ms: 3.6913
   type: 'test'
   ...
 # Subtest: 按起止周与单双周匹配并排序，不修改课程规则
-ok 110 - 按起止周与单双周匹配并排序，不修改课程规则
+ok 119 - 按起止周与单双周匹配并排序，不修改课程规则
   ---
-  duration_ms: 18.5151
+  duration_ms: 17.7215
   type: 'test'
   ...
 # Subtest: 单次调课、停课和无效源日期
-ok 111 - 单次调课、停课和无效源日期
+ok 120 - 单次调课、停课和无效源日期
   ---
-  duration_ms: 0.7209
+  duration_ms: 0.4861
   type: 'test'
   ...
 # Subtest: 在睡眠两端、课程、手动块检查冲突；相邻不冲突
-ok 112 - 在睡眠两端、课程、手动块检查冲突；相邻不冲突
+ok 121 - 在睡眠两端、课程、手动块检查冲突；相邻不冲突
   ---
-  duration_ms: 0.9132
+  duration_ms: 0.5804
   type: 'test'
   ...
 # Subtest: 建议按截止优先拆分空档，扣除已安排时长，过滤完成/逾期，且不写入
-ok 113 - 建议按截止优先拆分空档，扣除已安排时长，过滤完成/逾期，且不写入
+ok 122 - 建议按截止优先拆分空档，扣除已安排时长，过滤完成/逾期，且不写入
   ---
-  duration_ms: 0.8971
+  duration_ms: 0.7425
   type: 'test'
   ...
 # Subtest: 未设学期仍能检查固定块，但不能计算推荐空档
-ok 114 - 未设学期仍能检查固定块，但不能计算推荐空档
+ok 123 - 未设学期仍能检查固定块，但不能计算推荐空档
   ---
-  duration_ms: 0.2766
+  duration_ms: 0.1625
   type: 'test'
   ...
 # Subtest: 节次允许相邻，拒绝重叠、逆序、跨天和非法时分
-ok 115 - 节次允许相邻，拒绝重叠、逆序、跨天和非法时分
+ok 124 - 节次允许相邻，拒绝重叠、逆序、跨天和非法时分
   ---
-  duration_ms: 0.4915
+  duration_ms: 0.4399
   type: 'test'
   ...
 # Subtest: 按实际课次检测新增课与调课冲突，而非只比较规则时间
-ok 116 - 按实际课次检测新增课与调课冲突，而非只比较规则时间
+ok 125 - 按实际课次检测新增课与调课冲突，而非只比较规则时间
   ---
-  duration_ms: 0.7551
+  duration_ms: 0.7687
   type: 'test'
   ...
 # Subtest: 预览不写入；确认时重读、拒绝失效方案；再次确认只加入一次
-ok 117 - 预览不写入；确认时重读、拒绝失效方案；再次确认只加入一次
+ok 126 - 预览不写入；确认时重读、拒绝失效方案；再次确认只加入一次
   ---
-  duration_ms: 15.0113
+  duration_ms: 16.1702
   type: 'test'
   ...
 # Subtest: 三套真实约束候选：硬时段、估时、日预算、睡眠/课/手动块、间休与目标
-ok 118 - 三套真实约束候选：硬时段、估时、日预算、睡眠/课/手动块、间休与目标
+ok 127 - 三套真实约束候选：硬时段、估时、日预算、睡眠/课/手动块、间休与目标
   ---
-  duration_ms: 23.6346
+  duration_ms: 19.4787
   type: 'test'
   ...
 # Subtest: 确认时拒绝新截止、已完成、缩小窗口、锁定块、已过去和被篡改的预览；失败不写入
-ok 119 - 确认时拒绝新截止、已完成、缩小窗口、锁定块、已过去和被篡改的预览；失败不写入
+ok 128 - 确认时拒绝新截止、已完成、缩小窗口、锁定块、已过去和被篡改的预览；失败不写入
   ---
-  duration_ms: 3.2007
+  duration_ms: 2.3285
   type: 'test'
   ...
 # Subtest: 模型只能点名已有候选，无效响应不降格为云端成功
-ok 120 - 模型只能点名已有候选，无效响应不降格为云端成功
+ok 129 - 模型只能点名已有候选，无效响应不降格为云端成功
   ---
-  duration_ms: 0.8606
+  duration_ms: 0.5546
   type: 'test'
   ...
 # Subtest: 任务分析限制写入字段，拒绝过期确认，保留已有备注与截止
-ok 121 - 任务分析限制写入字段，拒绝过期确认，保留已有备注与截止
+ok 130 - 任务分析限制写入字段，拒绝过期确认，保留已有备注与截止
   ---
-  duration_ms: 1.1043
+  duration_ms: 0.6396
   type: 'test'
   ...
 # Subtest: 页面经授权发送到实际网关客户端；拒绝不发送，未知云候选不写盘；确认后才应用任务建议
-ok 122 - 页面经授权发送到实际网关客户端；拒绝不发送，未知云候选不写盘；确认后才应用任务建议
+ok 131 - 页面经授权发送到实际网关客户端；拒绝不发送，未知云候选不写盘；确认后才应用任务建议
   ---
-  duration_ms: 19.5185
+  duration_ms: 16.436
   type: 'test'
   ...
 # Subtest: pasted materials keep exact original, source and explicit course without fake tasks
-ok 123 - pasted materials keep exact original, source and explicit course without fake tasks
+ok 132 - pasted materials keep exact original, source and explicit course without fake tasks
   ---
-  duration_ms: 15.6111
+  duration_ms: 12.7497
   type: 'test'
   ...
 # Subtest: source labels are not connector IDs; deadline grounding excludes release and relative dates
-ok 124 - source labels are not connector IDs; deadline grounding excludes release and relative dates
+ok 133 - source labels are not connector IDs; deadline grounding excludes release and relative dates
   ---
-  duration_ms: 2.5232
+  duration_ms: 2.3332
   type: 'test'
   ...
 # Subtest: course-scoped file page imports the selected file with its manual source and renders the stored record
-ok 125 - course-scoped file page imports the selected file with its manual source and renders the stored record
+ok 134 - course-scoped file page imports the selected file with its manual source and renders the stored record
   ---
-  duration_ms: 5.7691
+  duration_ms: 4.4064
   type: 'test'
   ...
 # Subtest: strict local and cloud backup round-trips tags without accepting forged adapter fields
-ok 126 - strict local and cloud backup round-trips tags without accepting forged adapter fields
+ok 135 - strict local and cloud backup round-trips tags without accepting forged adapter fields
   ---
-  duration_ms: 6.7721
+  duration_ms: 4.3505
   type: 'test'
   ...
 # Subtest: 网关只收到选中的摘录编号及原文，页码从本地解析
-ok 127 - 网关只收到选中的摘录编号及原文，页码从本地解析
+ok 136 - 网关只收到选中的摘录编号及原文，页码从本地解析
   ---
-  duration_ms: 4.8157
+  duration_ms: 3.4866
   type: 'test'
   ...
 # Subtest: 来源预算限制，检索命中优先，不会截断引文
-ok 128 - 来源预算限制，检索命中优先，不会截断引文
+ok 137 - 来源预算限制，检索命中优先，不会截断引文
   ---
-  duration_ms: 1.1025
+  duration_ms: 0.689
   type: 'test'
   ...
 # Subtest: 离线有证据候选、相对日期补问、模型不可裁掉否定或伪造时间
-ok 129 - 离线有证据候选、相对日期补问、模型不可裁掉否定或伪造时间
+ok 138 - 离线有证据候选、相对日期补问、模型不可裁掉否定或伪造时间
   ---
-  duration_ms: 3.6408
+  duration_ms: 2.9478
   type: 'test'
   ...
 # Subtest: 确认时重新检查来源和日期；完成和取消仅作用于待办
-ok 130 - 确认时重新检查来源和日期；完成和取消仅作用于待办
+ok 139 - 确认时重新检查来源和日期；完成和取消仅作用于待办
   ---
-  duration_ms: 12.9252
+  duration_ms: 16.4481
   type: 'test'
   ...
 # Subtest: 提醒页本地提取不落库，补问→确认→重开→完成
-ok 131 - 提醒页本地提取不落库，补问→确认→重开→完成
+ok 140 - 提醒页本地提取不落库，补问→确认→重开→完成
   ---
-  duration_ms: 5.8118
+  duration_ms: 6.5949
   type: 'test'
   ...
 # Subtest: 网关授权取消或页面上下文失效，不发送摘录
-ok 132 - 网关授权取消或页面上下文失效，不发送摘录
+ok 141 - 网关授权取消或页面上下文失效，不发送摘录
   ---
-  duration_ms: 1.0935
+  duration_ms: 1.317
   type: 'test'
   ...
 # Subtest: 原文逐字保留，重复粘贴不增加待处理数，只提取明确到分钟的合法日期
-ok 133 - 原文逐字保留，重复粘贴不增加待处理数，只提取明确到分钟的合法日期
+ok 142 - 原文逐字保留，重复粘贴不增加待处理数，只提取明确到分钟的合法日期
   ---
-  duration_ms: 7.6117
+  duration_ms: 5.7823
   type: 'test'
   ...
 # Subtest: 原子确认以人工修改为准、含来源和完整任务字段，忽略与重复确认不增加任务
-ok 134 - 原子确认以人工修改为准、含来源和完整任务字段，忽略与重复确认不增加任务
+ok 143 - 原子确认以人工修改为准、含来源和完整任务字段，忽略与重复确认不增加任务
   ---
-  duration_ms: 1.4434
+  duration_ms: 0.8862
   type: 'test'
   ...
 # Subtest: 云端输出不能补造日期，云错误不破坏离线恢复，已人工处理不覆盖
-ok 135 - 云端输出不能补造日期，云错误不破坏离线恢复，已人工处理不覆盖
+ok 144 - 云端输出不能补造日期，云错误不破坏离线恢复，已人工处理不覆盖
   ---
-  duration_ms: 1.0363
+  duration_ms: 0.7374
   type: 'test'
   ...
 # Subtest: 页面操作真实写盘：新增、编辑、完成与恢复、筛选、删除与撤销关联
-ok 136 - 页面操作真实写盘：新增、编辑、完成与恢复、筛选、删除与撤销关联
+ok 145 - 页面操作真实写盘：新增、编辑、完成与恢复、筛选、删除与撤销关联
   ---
-  duration_ms: 13.2787
+  duration_ms: 10.4618
   type: 'test'
   ...
 # Subtest: 离线规则拆分独立限时行动和明确列表，不按普通逗号切碎通知
-ok 137 - 离线规则拆分独立限时行动和明确列表，不按普通逗号切碎通知
+ok 146 - 离线规则拆分独立限时行动和明确列表，不按普通逗号切碎通知
   ---
-  duration_ms: 0.7925
+  duration_ms: 0.7684
   type: 'test'
   ...
 # Subtest: 撤销时保留新安排、跳过冲突时段并提示，任务本身仍可恢复
-ok 138 - 撤销时保留新安排、跳过冲突时段并提示，任务本身仍可恢复
+ok 147 - 撤销时保留新安排、跳过冲突时段并提示，任务本身仍可恢复
   ---
-  duration_ms: 1.4023
+  duration_ms: 1.3507
   type: 'test'
   ...
 # Subtest: 收件箱候选原生日期与时间逐项编辑、拒绝半填、清空，确认时绑定课程及预计分钟
-ok 139 - 收件箱候选原生日期与时间逐项编辑、拒绝半填、清空，确认时绑定课程及预计分钟
+ok 148 - 收件箱候选原生日期与时间逐项编辑、拒绝半填、清空，确认时绑定课程及预计分钟
   ---
-  duration_ms: 5.3829
+  duration_ms: 4.1979
   type: 'test'
   ...
 # Subtest: 上传须同意；在离线原文落盘后才发起，失败保留规则候选
-ok 140 - 上传须同意；在离线原文落盘后才发起，失败保留规则候选
+ok 149 - 上传须同意；在离线原文落盘后才发起，失败保留规则候选
   ---
-  duration_ms: 11.4543
+  duration_ms: 7.4744
   type: 'test'
   ...
 # Subtest: 今日安排统一按实际时间展示上课、计划与未完成任务截止
-ok 141 - 今日安排统一按实际时间展示上课、计划与未完成任务截止
+ok 150 - 今日安排统一按实际时间展示上课、计划与未完成任务截止
   ---
-  duration_ms: 19.5901
+  duration_ms: 13.4841
   type: 'test'
   ...
 # Subtest: 三主入口与待办 UI 不再呈现单项 AI 分析
-ok 142 - 三主入口与待办 UI 不再呈现单项 AI 分析
+ok 151 - 三主入口与待办 UI 不再呈现单项 AI 分析
   ---
-  duration_ms: 1.1744
+  duration_ms: 1.1968
   type: 'test'
   ...
 # Subtest: week spans Monday–Sunday across month boundaries, with independent today and selected day
-ok 143 - week spans Monday–Sunday across month boundaries, with independent today and selected day
+ok 152 - week spans Monday–Sunday across month boundaries, with independent today and selected day
   ---
-  duration_ms: 4.903
+  duration_ms: 4.0573
   type: 'test'
   ...
 # Subtest: uses actual week parity, week bounds and destination dates, even across academic weeks
-ok 144 - uses actual week parity, week bounds and destination dates, even across academic weeks
+ok 153 - uses actual week parity, week bounds and destination dates, even across academic weeks
   ---
-  duration_ms: 4.1605
+  duration_ms: 2.388
   type: 'test'
   ...
 # Subtest: clock geometry preserves minute offsets and durations, overlap is selectable, custom periods are labeled
-ok 145 - clock geometry preserves minute offsets and durations, overlap is selectable, custom periods are labeled
+ok 154 - clock geometry preserves minute offsets and durations, overlap is selectable, custom periods are labeled
   ---
-  duration_ms: 13.9712
+  duration_ms: 11.8194
   type: 'test'
   ...
 # Subtest: courses opens week by default, routes course IDs, and reveals full days for overlaps
-ok 146 - courses opens week by default, routes course IDs, and reveals full days for overlaps
+ok 155 - courses opens week by default, routes course IDs, and reveals full days for overlaps
   ---
-  duration_ms: 8.5113
+  duration_ms: 5.3955
   type: 'test'
   ...
 # Subtest: management can edit, move, cancel and restore a real occurrence, then add and delete a course
-ok 147 - management can edit, move, cancel and restore a real occurrence, then add and delete a course
+ok 156 - management can edit, move, cancel and restore a real occurrence, then add and delete a course
   ---
-  duration_ms: 8.9409
+  duration_ms: 5.608
   type: 'test'
   ...
 # Subtest: 真实场景：通知两项人工核对、避课排程、首页与任务完成联动
-ok 148 - 真实场景：通知两项人工核对、避课排程、首页与任务完成联动
+ok 157 - 真实场景：通知两项人工核对、避课排程、首页与任务完成联动
   ---
-  duration_ms: 17.6666
+  duration_ms: 17.315
   type: 'test'
   ...
 # Subtest: 拒绝损坏记录，写入失败不发布已修改的草稿
-ok 149 - 拒绝损坏记录，写入失败不发布已修改的草稿
+ok 158 - 拒绝损坏记录，写入失败不发布已修改的草稿
   ---
-  duration_ms: 0.5479
+  duration_ms: 0.5992
   type: 'test'
   ...
-1..149
-# tests 149
+1..158
+# tests 158
 # suites 0
-# pass 149
+# pass 158
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 10553.6274
+# duration_ms 10489.5861

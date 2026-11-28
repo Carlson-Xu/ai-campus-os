@@ -4,13 +4,13 @@
 
 ## 1. 从 GitHub 导入微信开发者工具
 
-1. **选对分支。** 打开 [GitHub 仓库的 `feature/course-workbench` 分支](https://github.com/Carlson-Xu/ai-campus-os/tree/feature/course-workbench)，确认分支按钮显示 `feature/course-workbench`、文件列表有 `wechat-native`。记录测试所用的提交 SHA；如果 GitHub 上看不到这个分支或没有权限，请向维护者索取正确分支的 ZIP 或对应检出目录，不要用默认分支替代。
+1. **取得当前 main。** 打开 [GitHub 仓库的 `main` 分支](https://github.com/Carlson-Xu/ai-campus-os/tree/main)，确认文件列表有 `wechat-native`。记录测试所用的提交 SHA；验收特定 PR 时，以该 PR 的准确提交为准。下载旧 ZIP 不会自动更新。
 2. **选择一种取源码的方式。**
    - **ZIP：** 在目标分支页面点 `Code → Download ZIP`。解压整个 ZIP 后，从解压所得的仓库目录进入 `wechat-native/`。ZIP 是下载时的分支快照；后来更新时重新下载并解压，不要直接导入压缩包。
    - **Git：** 对有权限的 GitHub 仓库，可在打算放置仓库的父目录执行以下命令；若已有本地副本，先确认工作区无待保存改动，再切换到目标分支。已有正确源码或 ZIP 时不必联网执行这些命令。
 
      ```sh
-     git clone --branch feature/course-workbench --single-branch https://github.com/Carlson-Xu/ai-campus-os.git
+     git clone --branch main https://github.com/Carlson-Xu/ai-campus-os.git
      cd ai-campus-os/wechat-native
      ```
 3. **导入小程序目录。** 安装并打开[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)，按工具提示登录，选择「小程序 → 导入项目」（工具版本不同，字样和位置可能略有差异）。项目目录选 `wechat-native/`，这一层直接包含 [`project.config.json`](<../project.config.json>)、`miniprogram/`、`cloudfunctions/`。不要选外层仓库，也不要选内层 `miniprogram/`。编译类型是小程序；无需为离线验收启用或部署云开发。
@@ -33,7 +33,7 @@
 ### 3.1 统一数据与日期
 
 - 用空白测试环境。首页「设置」可看到课程/任务数量；有真实学习记录时不要为了验收直接清除。仅对可丢弃的测试数据，才用「今天 → 设置 → 清除本应用数据 → 确认清除」重跑；这会删本机记录和本应用文件副本，无法撤销。若需保留真实资料，先单独备份；学习记录备份不包含原始附件。
-- 保持 [`miniprogram/config.js`](<../miniprogram/config.js>) 的默认 `cloudEnv:''`、`enableAI:false`，不配置云服务。所有页只用合成数据，不点任何发送云端的按钮。
+- 保持 [`miniprogram/config.js`](<../miniprogram/config.js>) 的默认 `cloudEnv:''`、`enableAI:false`，设置页 AI 入口也保持关闭，不配置云服务。所有页只用合成数据，不点任何发送云端的按钮。
 - **T = 运行设备日历上的今天，D = 明天（T+1 个自然日），M = D 所在周的周一（含 D 本身）。** 先记下 T、D、M 的实际 `YYYY-MM-DD` 和 T、D 各自的星期。例如设备显示周日，D 就是下一天周一，此时 M = D。无需改系统时钟；首次和复测都按设备重新计算。所有日期控件选具体的年月日，不能填 `T` 或 `D` 字样。计划范围「2 天」含今天和明天，并不是从选中的课次日期起算。不要跨设备午夜继续同一轮；跨日后重新取 T/D/M 并重建夹具。
 
 ### 3.2 录入课程、任务和手动安排
@@ -100,7 +100,7 @@
 
 ### 4.1 云模型（可选）
 
-- **部署条件：** 用真实 AppID、对应微信云开发环境及管理员权限，按 [`campusAgent` 部署说明](<../cloudfunctions/campusAgent/README.md>)部署完整函数目录，设置服务端配额集合和运行时，按[环境变量模板](<../deployment/campus-agent.env.example>)在**云函数侧**设置 `CAMPUS_AI_APPID`、`CAMPUS_AI_ENABLED`、`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL`。Base URL 是 API 根路径，不拼 `/chat/completions`。仅在授权的测试副本中，将[客户端配置](<../miniprogram/config.js>)的 `cloudEnv` 设为对应环境、`enableAI:true`，重新编译。客户端开关不代表云函数和供应商已经可用。
+- **部署条件：** 用真实 AppID、对应微信云开发环境及管理员权限，按 [`campusAgent` 部署说明](<../cloudfunctions/campusAgent/README.md>)部署完整函数目录，设置服务端配额集合和运行时，按[环境变量模板](<../deployment/campus-agent.env.example>)在**云函数侧**设置 `CAMPUS_AI_APPID`、`CAMPUS_AI_ENABLED`、`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL`。Base URL 是 API 根路径，不拼 `/chat/completions`。仅在授权的测试副本中，进入“今日安排 → 设置 → AI 连接与自检”保存对应环境与开关，按 [AI 连接指南](AI_CONNECTION.md)分别检查配置与固定文本试连。客户端开关不代表云函数和供应商已经可用。
 - **先验取消不发送：** 生成本地跨日预览（不要先应用），在结果底部点「核对发送内容并请 AI 排程」。默认不开「附带我选的学习档案片段」；弹窗应说明不附带档案，只核对当前目标、三种本地方案的摘要及适用的匿名缺口。点取消，不应发出这次调用。若打开附带开关但没粘贴连续原文或粘贴的是非原文，应被拒绝。开关开启时也只允许手动选择不超过 2,000 字符的连续原文；先用合成片段检查弹窗内容，不必确认发送。
 - **授权后才测真实结果：** 仅确认发送合成内容。模型结果是方案比较和解释，不应写入计划、挪动固定安排或改写档案；已算出的本地欠时不会被模型「抹平」。服务异常时预览仍能按本地规则使用。若改测档案访谈，「发送本段给模型整理」按钮会**直接发送当前输入框的叙述**（没有额外的发送确认弹窗），返回后每项需点「确认此项」才追加档案；拒绝项不写入。
 - **不用真云服务的替代验收：** `node --test` 中的网关/传输测试使用假数据及本机回环服务，不需要 Key，不联系供应商；这只证明本地契约和降级，不证明真实部署或供应商可用。

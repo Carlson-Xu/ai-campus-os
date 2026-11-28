@@ -6,7 +6,7 @@
 
 1. 在微信开发者工具导入本工程并绑定自己的小程序 AppID、云开发环境。使用支持 `image_url` 数据 URI 的多模态模型、兼容 Chat Completions 的 HTTPS 端点；只有文本能力的模型不能识字。
 2. 在该环境部署 `cloudfunctions/campusAgent`（云端安装依赖），按[云端配额与权限部署说明](cloudfunctions/campusAI/README.md)初始化私有的 `campus_ai_quota/daily`。两个函数共用配额集合，不要重复初始化或覆盖已有计数。配置函数环境变量 `CAMPUS_AI_ENABLED=1`、`CAMPUS_AI_APPID`、`CAMPUS_AI_ENDPOINT`、`CAMPUS_AI_MODEL`、`CAMPUS_AI_KEY`。密钥不进入前端、版本库或截图日志。先核对模型供应商的隐私、费用和保留策略。
-3. 在 [config.js](miniprogram/config.js) 填入 `cloudEnv` 并开启 `enableAI`，重新编译。此配置**不等于用户授权，也不是云端连通性检查**。关闭开关可恢复离线模式。
+3. 在“设置 → AI 连接与自检”保存云环境 ID 并启用 AI；按[连接指南](docs/AI_CONNECTION.md)做配置检查和固定文本试连。此开关不等于截图授权，文本试连也不证明视觉识别能力。关闭并保存可恢复离线模式。
 4. 在截图页点“授权本页自动识别”，阅读说明再确认。**之后选图才会发送**，已选图片需主动点“识别当前图片”。仅向 `campusAgent` 的 `ocr` 模式发送本图的 MIME 与 base64，不调用 `uploadFile`，不附带其他记录。请求和结果见[网关契约](CAMPUS_AGENT.md)。云视觉限 JPG / PNG、1 MiB、单边不超过 8192 像素且总像素不超过 1600 万；原文不超过 4000 字。手工存图限单张 8 MiB、本机共 24 MiB。
 5. 云端返回非空原文后，页面复制来源图到小程序私有目录，沿用收件箱的 `notices.ingest` 离线归档管道，在同一次本机写入保存原文、来源和待复核候选，打开对应通知。没有自动确认任务或二次上传分类；如需模型分类，在收件箱独立授权。需对照原图核实识别错字及模糊时间。
 

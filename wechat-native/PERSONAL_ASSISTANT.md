@@ -12,7 +12,7 @@
 
 1. 在真实 AppID 对应的微信云环境部署 `campusAgent` 整个目录（含提示词），在数据库配置仅服务端可访问的配额集合，见 [云端配置](cloudfunctions/campusAgent/README.md)。
 2. 根据 [环境变量模板](deployment/campus-agent.env.example)，在**云函数环境变量**中设置 `OPENAI_API_KEY`、`OPENAI_BASE_URL`、`OPENAI_MODEL`、`CAMPUS_AI_APPID`、`CAMPUS_AI_ENABLED=1`。`OPENAI_BASE_URL` 写 API 根路径，不加 `/chat/completions`。图片识别可单独配置视觉模型。密钥不能进客户端或 GitHub。
-3. 在 [小程序配置](miniprogram/config.js) 填 `cloudEnv` 并设 `enableAI:true`。同供应商换模型只改模型 ID；换供应商则整组替换 Base URL、Key、模型 ID。使用兼容 OpenAI Chat Completions 的供应商，不是所有提供商都支持同样的接口或视觉能力。需要单独启用老版通知提取时也需部署并配置 `campusAI`。
+3. 在“设置 → AI 连接与自检”保存云环境 ID 并启用 AI，按[连接指南](docs/AI_CONNECTION.md)分别自检与确认试连。同供应商换模型只改模型 ID；换供应商则整组替换 Base URL、Key、模型 ID。使用兼容 OpenAI Chat Completions 的供应商，不是所有提供商都支持同样的接口或视觉能力。需要单独启用老版通知提取时也需部署并配置 `campusAI`。
 4. [提示词目录](cloudfunctions/campusAgent/prompts/v1/)分别定义 OCR、通知分类/任务分析、习惯访谈、排程、复习与提醒。跨日计划只在你选择片段并确认时发送该段 Markdown，原档不会让模型自动改写。
 
 ## 还差什么

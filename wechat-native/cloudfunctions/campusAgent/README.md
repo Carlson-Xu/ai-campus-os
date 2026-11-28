@@ -6,9 +6,11 @@
 
 1. 本机先运行 `node --test tests/provider-transport.test.cjs tests/campus-agent.test.cjs tests/campus-ai.test.cjs`（Node 22；全是本地假数据）。准备真实小程序 AppID、已开通的云开发环境，以及对**对应环境**有上传云函数、设置运行时/环境变量、管理数据库权限的开发者或管理员账号。只有 AppID、游客模式或能打开开发者工具不代表有这些权限。没有授权就停在本地测试，不要借用个人密钥演示。
 2. 云数据库创建 `campus_ai_quota` 集合，禁止小程序端读取和写入；为云函数服务身份授权数据库事务读写。预建文档 `{"_id":"daily","day":"","total":0,"users":{}}`。两 AI 函数共用同一环境额度，每用户每 UTC 日 5 次，间隔 15 秒，环境每天 100 次；失败/超时仍占用，不重试。限制上游调用量≠账单封顶，另设项目限额、并发、告警。
-3. 用微信开发者工具导入 `wechat-native` 工程，选择真实项目、正确环境并关联 `cloudfunctions` 根目录。选中 `campusAgent` **整个目录**上传部署（云端安装依赖），包括版本化 prompts 和 schema。需要旧通知提取入口时单独上传 `campusAI`；两目录各自独立，不得只传一处共享脚本或引用隔壁目录。选择云平台支持的 Node 18+（必须有原生 fetch、流与 AbortController），函数超时建议至少 20 秒，允许到可信供应商的 HTTPS 出网；无此运行时则不要启用。不要配置公开 HTTP 触发器或无身份代理。
+3. 用微信开发者工具导入 `wechat-native` 工程，选择真实项目、正确环境并关联 `cloudfunctions` 根目录。选中 `campusAgent` **整个目录**上传部署（云端安装依赖），包括版本化 prompts、schema 和 diagnostics.js。需要旧通知提取入口时单独上传 `campusAI`；两目录各自独立，不得只传一处共享脚本或引用隔壁目录。选择云平台支持的 Node 18+（必须有原生 fetch、流与 AbortController），函数超时建议至少 20 秒，允许到可信供应商的 HTTPS 出网；无此运行时则不要启用。不要配置公开 HTTP 触发器或无身份代理。
 4. 参考[配置模板](../../deployment/campus-agent.env.example)，在**云端函数**环境变量或密钥管理界面逐项设置。模板不是会自动加载的 `.env`；不要把填好值的文件放进任一函数目录或客户端。先保持 `CAMPUS_AI_ENABLED=0`。`CAMPUS_AI_APPID` 必须为实际小程序 AppID，函数通过云 SDK 上下文验证，不能由客户端自报。
-5. 先核对供应商、地域、数据保留和费用策略，向学生说明出云字段并允许拒绝；在云端配置生效后再开启 `CAMPUS_AI_ENABLED=1`。客户端只需在 `miniprogram/config.js` 配置相同 `cloudEnv` 和 `enableAI:true`，按需编译发布，不放 endpoint、模型或 key。没有同意或云端未启用/不可用均继续使用本地功能。
+5. 先核对供应商、地域、数据保留和费用策略，向学生说明出云字段并允许拒绝；在云端配置生效后再开启 `CAMPUS_AI_ENABLED=1`。客户端在“今日安排 → 设置 → AI 连接与自检”保存相同环境 ID 和开关，不放 endpoint、模型或 key。先运行“云端配置自检”，再按需确认“模型试连”；详见 [AI 连接指南](../../docs/AI_CONNECTION.md)。仓库 config.js 保留默认配置用途。没有同意或云端未启用/不可用均继续使用本地功能。
+
+当前实现使用 `wx-server-sdk` 事件云函数与微信身份上下文；若环境仅提供其他 CloudBase V2 SDK/运行方式，需要先完成身份和事务适配验证，不能直接声称部署兼容。
 
 ## 2. 换供应商或模型（不用改业务代码）
 
@@ -25,11 +27,17 @@
 
 ## 3. 数据契约和提示词维护
 
-入口：`wx.cloud.callFunction({name:'campusAgent', data:{mode,payload}})`。只返回 `{data:...}` 或 `{error:{code,message}}`，不返回配置。`INPUT` 检查字段/大小；`CONFIG` 检查云端变量组与开关；`AUTH` 核对 AppID/用户身份；`LIMIT` 稍后再试；`UNAVAILABLE` 检查事务权限、HTTPS 出网/上游超时；`FORMAT` 表示模型输出不满足模式契约。不要将输入原文附在排障截图中。
+入口：`wx.cloud.callFunction({name:'campusAgent', config:{env:已保存的环境ID}, data:{mode,payload}})`。只返回 `{data:...}` 或 `{error:{code,message}}`，不返回配置。`INPUT` 检查字段/大小；`CONFIG` 检查云端变量组与开关；`AUTH` 核对 AppID/用户身份；`LIMIT` 稍后再试；`UNAVAILABLE` 检查事务权限、HTTPS 出网/上游超时；`FORMAT` 表示模型输出不满足模式契约。不要将输入原文附在排障截图中。
 
 - `ocr`、`classify`、`plan`、`review`、`remind` 的固定系统指令及新增 `habit` 习惯提议均独立保存在 [prompts/v1](./prompts/v1/)，共同安全要求在 [common.txt](./prompts/v1/common.txt)。改语义时复制目录为新版本，在 [prompts.js](./prompts.js) 固定版本、更新 schema/回归，再上传完整函数。不要让客户端指定提示词、路径或版本。
 - `habit` 只接受用户主动提交的一段 `narrative`（≤2000）；返回带原文引文的候选，而不是写入指令。`plan` 使用 `goal` 和最多32个本次候选块 `{id,label}`，只允许返回现有块 ID。增强输入可附 `planning:{requiredMinutes,availableMinutes}`，两个值都必须是同一截止前、本地可证实的整数分钟。若需求大于可用量，只接受 `feasibility:'insufficient'`；否则仅接受 `'not_proven'`，不等于必然可行。没有可靠总量时不要猜，省略 planning，继续使用向后兼容的 `{items}`。本地推演与模型建议有冲突时保留本地约束。
 - `selectedMarkdown` 仅在用户**单次明确选中并确认**后附在 plan 中，≤2000；否则省略整个字段。不要自动发送档案、所有历史任务或附件；只发当前比较所需的候选摘要，用临时 ID，不需要真实身份。用户资料永远进入 user 而非 system 消息。模型本身无工具；建议仅供核对，不自动更新档案/习惯/课表。
+
+### 连接诊断
+
+- `status`：请求 `{mode:"status",payload:{}}`；校验微信身份与服务端配置，返回 `{data:{stage:"configured",protocol:1}}`。不读额度库、不调用供应商，不代表真实模型可用。
+- `probe`：请求 `{mode:"probe",payload:{}}`；同样校验后先扣额度，再发送固定合成文本，返回 `{data:{stage:"connected",protocol:1}}`。不接收学习资料；必须在客户端获得单次同意。32 个输出 token、4 KiB 回包上限；失败仍可能扣额，不自动重试。
+- 两模式禁止额外输入字段，不回传地址、模型名、密钥或原始错误；与已有业务共用身份、限额、超时和错误白名单。新增测试 `tests/ai-connection.test.cjs` 可在本机验证。
 
 ## 4. 已验证与未验证
 

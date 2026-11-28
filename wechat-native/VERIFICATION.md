@@ -1,15 +1,21 @@
-# 本轮交付与验收 · 2026-11-28
+# 本轮交付与验收 · 2026-11-29
 
 本轮在检查点 d27557d 后的 feature/course-workbench 分支迭代。交付是可导入微信开发者工具的原生工程；小程序主导航为今日安排、待办、课程。
 
 ## 本轮实际执行
 
-- `npm run test:native` / 原生目录 `node --test`：149 项全部通过。包含课表、归档、来源标记、摘要引用、备份、排程与本地 HTTP 模型传输替身；新增分区切换时的授权与迟到结果保护。
+- `npm run test:native`：158 项全部通过。包含课表、归档、来源标记、摘要引用、备份、排程与本地 HTTP 模型传输替身；包含分区切换时的授权与迟到结果保护，以及新增的 9 项 AI 连接测试。
 - `npm test`：网页 Vitest 单独收集 tests/unit，4 个文件、89 项通过。修复原命令误收集 node:test 文件的问题。
 - `npm run typecheck`、`npm run lint`、`npm run build`：通过。原生 wx/CommonJS 工程由自己的 Node 测试及模板编译校验，不套用 React Lint 规则。
 - 固定版本 miniprogram-compiler@0.2.3：17 个注册 WXML 与 18 个 WXSS 输入编译通过，并核对输出包含各输入路径。结果见 compile-results.txt，真实 Node 输出见 test-results.txt。运行方式：`node tools/compile-templates.cjs <工具包目录>`。
 - 隔离工作区最初借用依赖链接，Turbopack 拒绝读取工作区外的 Next.js 包；仅移除本轮链接，按锁文件独立 npm ci 后重跑生产构建通过，未动原目录依赖。
 - 构建给出 Next.js 安全更新提示；随后 npm audit 核实为 8 项中危、0 高危/严重，Next.js 的报告修复版本为 16.4.6。本轮未升级既有网页依赖，不能宣称零漏洞。
+
+## AI 连接入口专项
+
+新增测试实际覆盖：仅保存环境/开关、学习记录隔离、非法字段、写入失败保留旧配置、损坏配置暂停、启动恢复且不调用模型、status 身份/配置验证且不扣额、probe 固定输入与额度拦截/严格输出、错误脱敏、实际本机 HTTP 传输、保存后路由到对应环境、取消授权、SDK/弹窗失败和离页迟到回包。
+
+用户明确暂无微信云环境与模型 API，本轮未上传云函数、建立真实额度集合或调用供应商。所谓“本机 HTTP 传输通过”仅为生产传输实现连接测试服务，不代表 TLS 出网、真实密钥或模型能力验收成功。
 
 ## 未验证及限制
 
@@ -19,4 +25,4 @@
 
 ## 人工验收入口
 
-导入本分支的 wechat-native（包含 project.config.json 的目录）。按 docs/COURSE_WORKBENCH.md 核对三入口、周课表、课程文件夹的通知/资料/AI 总结和今日安排跳转，再按 docs/TESTING.md 检查原有排程与持久化行为。
+导入准确提交中的 wechat-native（包含 project.config.json 的目录）。按 docs/COURSE_WORKBENCH.md 核对三入口、周课表、课程文件夹分区和今日安排跳转，再按 docs/TESTING.md 检查排程与持久化。AI 配置入口及后续真实部署测试见 docs/AI_CONNECTION.md。
