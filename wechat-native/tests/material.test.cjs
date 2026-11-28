@@ -1,0 +1,16 @@
+const test=require('node:test'),assert=require('node:assert/strict'),m=require('../miniprogram/pages/files/material')
+function fixture(){const state={files:[],excerpts:[],tasks:[{id:'t',courseId:'c'}],courses:[{id:'c'}]},bytes=new Map([['temp',42]])
+  const check=p=>{if(!bytes.has(p))throw Error('ENOENT')}
+  const deps={root:'wxfile://usr',store:{id:()=> 'doc1',read:()=>state,update:fn=>fn(state)},fs:{statSync:p=>({size:bytes.get(p)}),mkdirSync(){},accessSync:check,copyFileSync:(p,to)=>{check(p);bytes.set(to,bytes.get(p))},renameSync:(p,to)=>{check(p);bytes.set(to,bytes.get(p));bytes.delete(p)},unlinkSync:p=>{check(p);bytes.delete(p)}}}
+  const save=()=>m.save(deps,{name:'讲义.PDF',path:'temp'},'','t');return {deps,state,bytes,save}}
+test('copies from chat into private namespace and associates task course',()=>{const {state,save,bytes,deps}=fixture();save();const f=state.files[0];assert.equal(f.courseId,'c');assert.equal(f.taskId,'t');assert.equal(f.size,42);assert.equal(f.path,'wxfile://usr/materials/doc1.pdf');assert.ok(bytes.has(f.path));assert.deepEqual(m.search(state.files,'pdf'),[f]);assert.throws(save,/冲突/);state.excerpts.push({fileId:'doc1'},{fileId:'other'});m.remove(deps,'doc1');assert.equal(state.files.length,0);assert.deepEqual(state.excerpts,[{fileId:'other'}]);assert.deepEqual([...bytes.keys()],['temp'])})
+test('write failures roll back file operations',()=>{const {deps,save,bytes}=fixture(), update=deps.store.update;deps.store.update=()=>{throw Error('write')};assert.throws(save,/write/);assert.equal(bytes.size,1);deps.store.update=update;save();deps.store.update=()=>{throw Error('write')};assert.throws(()=>m.remove(deps,'doc1'),/write/);assert.ok(bytes.has('wxfile://usr/materials/doc1.pdf'))})
+test('quota, traversal, foreign or missing local file',()=>{assert.throws(()=>m.capacity([],16*1048576));assert.throws(()=>m.capacity([{size:60*1048576}],1));assert.throws(()=>m.location('root','../a','name'));const {deps,state,bytes,save}=fixture();save();state.files[0].path='temp';m.remove(deps,'doc1');assert.ok(bytes.has('temp'));bytes.delete('wxfile://usr/materials/doc1.pdf');save();bytes.delete(state.files[0].path);m.remove(deps,'doc1');assert.equal(state.files.length,0)})
+test('shared preview rejects detached, foreign, missing or unsupported files and reports WeChat errors',()=>{
+ const errors=[],calls=[],api={env:{USER_DATA_PATH:'root'},getFileSystemManager:()=>({accessSync(){}}),previewImage:o=>calls.push(o),openDocument:o=>calls.push(o)}, fail=s=>errors.push(s)
+ const file=name=>({id:'f',name,path:m.location('root','f',name)})
+ m.openMaterial(file('a.docx'),api,fail);assert.equal(calls[0].fileType,'docx');calls[0].fail();assert.match(errors.pop(),/无法预览/)
+ m.openMaterial(file('a.jpg'),api,fail);assert.deepEqual(calls[1].urls,[file('a.jpg').path]);m.openMaterial(file('a.bin'),api,fail);assert.match(errors.pop(),/不支持/)
+ m.openMaterial({...file('a.jpg'),detached:true},api,fail);assert.match(errors.pop(),/原件未迁移/);m.openMaterial({...file('a.jpg'),path:'other'},api,fail);assert.match(errors.pop(),/验证/)
+ api.getFileSystemManager=()=>({accessSync(){throw Error('ENOENT')}});m.openMaterial(file('a.jpg'),api,fail);assert.match(errors.pop(),/找不到/);assert.equal(calls.length,2)
+})

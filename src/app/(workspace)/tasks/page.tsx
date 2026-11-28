@@ -8,9 +8,8 @@ export default function TasksPage() {
   return (
     <>
       <PageHeading
-        number="03"
-        title="把想做的，变成待办。"
-        description="记录作业、复习与个人计划。写下下一步，把每一次完成变成看得见的进展。"
+        title="任务管理"
+        description="管理作业、复习与个人计划，跟进每一项待办。"
       />
       <TaskWorkspace />
     </>

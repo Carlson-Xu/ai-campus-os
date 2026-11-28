@@ -1,139 +1,154 @@
-# AI Campus OS
+# AI Campus OS · 校园学习工作台
 
-面向大学生的个人学习工作台：把课程、通知和待办整理成可确认、可执行、可追踪的学习计划。
+**把课程、通知、资料和待办整理到一个能每天使用的学习工作台。**
 
-产品依据：[开发蓝图 v1.1](./AI_Campus_OS_Blueprint_v1.md)。
+AI Campus OS 面向大学生：打开后看今日课程和待办，把通知核对为任务，把资料归档到课程文件夹，再根据课程、期限和个人优先级安排学习时间。当前主要客户端为 **微信原生小程序**，仓库同时保留早期 Next.js 网页，二者是独立客户端，数据不会自动互通。
 
-## 当前真实状态
+[快速体验](#快速体验) · [功能状态](#功能状态) · [AI 连接](#配置-ai-连接) · [测试](#开发与测试) · [小程序说明](wechat-native/README.md) · [版本记录](CHANGELOG.md)
 
-**M0 / Issue #3：任务管理 CRUD 与本地持久化已实现，等待人工验收。** 整个 M0 尚未完成，未发布版本。
+> **当前状态：可导入的本地原型，尚未上架。** 离线核心功能不需要模型密钥。已提供 AI 配置与连接自检入口，但没有内置云环境或公共 AI 服务；本轮没有真实云部署、供应商连通或真机验收。学习通、微信/QQ群自动监听尚未接入。
 
-### 已实现
+## 产品组织
 
-- Next.js App Router + TypeScript 严格模式 + Tailwind CSS 工程。
-- `/` 跳转 `/dashboard`；中文首页、课程表、任务管理三页及桌面/手机导航。
-- `/tasks` 新增、查看、编辑、完成、恢复未完成和删除确认。
-- 标题必填（去除首尾空白，最多 120 个字符）；备注选填（最多 2000 个字符）；截止日期选填。
-- 待完成与已完成分组、数量统计、空状态、字段错误提示和保存反馈。
-- `localStorage` 持久化：刷新、离开再返回后读取已保存任务；首次使用不自动创建假任务。
-- 版本化存储校验；损坏/不兼容数据阻止写入并允许下载原文备份；存储写入失败保留表单和已保存列表。
-- 监听存储变化及窗口重新获得焦点，重新读取其他标签页的修改；写入前比较原数据，避免普通的过期覆盖；编辑时再次检查任务修订时间。
-- 桌面双栏、手机单栏表单与列表；页面内原生 dialog 确认框，支持键盘焦点约束和 Escape 取消。
+主导航只保留三个入口：
 
-### 尚未实现
-
-- 课程录入、教学周切换、课程关联，以及首页真实任务汇总。
-- 搜索、筛选、优先级、提醒、排程和文件管理。
-- 登录、云数据库、AI API、平台同步和多设备同步。
-- 完整备份导入/自动修复、撤销删除和多标签页数据库事务。
-
-首页与课表仍为相应范围的布局预览；课表空白不代表真实空闲时间。只有任务页已实现真实本地操作。
-
-## 真实运行截图
-
-以下任务由测试时通过表单手动录入，标题标注“验收样例”，不来自真实通知，也不是应用内置数据。
-
-![Issue #3 桌面任务页](./docs/screenshots/issue-3-tasks-desktop.jpg)
-
-[375px 手机任务页完整截图](./docs/screenshots/issue-3-tasks-mobile.jpg)
-
-## 本地启动
-
-本轮环境：Node.js `22.23.2`、npm `10.9.8`。因新增 Vitest 5，支持 Node.js `^22.12.0 || ^24.0.0 || >=26.0.0`；建议使用兼容的 LTS 版本。
-
-在仓库根目录执行：
-
-```bash
-npm ci
-npm run dev
-```
-
-访问 <http://localhost:3000>，按 `Ctrl+C` 停止服务。无需环境变量、账号或 API Key。端口占用时：
-
-```bash
-npm run dev -- --port 3001
-```
-
-本轮验收生产预览使用 <http://127.0.0.1:3001/tasks>。`localhost`、`127.0.0.1`、不同端口及浏览器配置分别拥有自己的站点存储；换地址后看不到旧任务不代表原数据已删除。
-
-## 检查与生产运行
-
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run start
-```
-
-`typecheck` 生成 Next.js 路由类型后运行 TypeScript；`lint` 独立运行 ESLint；`test` 以 Vitest 执行全部单元测试；`start` 需要先构建。没有引入端到端测试框架。
-
-本轮实际结果：
-
-- 类型检查、零警告 Lint、生产构建通过。
-- Vitest：2 个测试文件，53 项测试全部通过，包含实际 React 服务端渲染测试。
-- 浏览器：桌面与 375px 手机的新增、编辑、完成、恢复、删除确认/取消、刷新恢复、空白标题校验、空列表及原页面导航已检查。
-- 存储损坏、权限失败、空间不足与普通标签页冲突使用自动化存储替身测试；未声称进行了真实浏览器空间耗尽或并发压力实验。
-- Windows 沙箱存在 Next.js 路径解析限制，类型检查、构建及测试在获准的沙箱外执行。
-
-## 代码组织与数据流
+| 入口 | 主要用途 |
+| --- | --- |
+| **今日安排** | 合并当天课程、固定安排和已确认的学习计划；查看临近截止事项，选择优先级后预览排程 |
+| **待办** | 新建、修改、完成和恢复任务；从通知收件箱核对候选，再确认加入正式待办 |
+| **课程** | 按周查看时间网格；进入每门课程的文件夹，查看 **通知 / 资料 / AI 总结** 并筛选来源 |
 
 ```text
-src/
-  app/
-    layout.tsx                         # 中文文档、元信息、全局样式
-    page.tsx                           # 根路径跳转
-    globals.css                        # 共享及任务模块样式
-    (workspace)/
-      layout.tsx                       # 统一侧边栏、顶栏和手机导航
-      dashboard/page.tsx                # 首页介绍与入口
-      timetable/page.tsx                # 空白周课表预览
-      tasks/page.tsx                    # 服务端页面骨架
-  components/
-    navigation.tsx                     # 路径高亮
-    page-heading.tsx                   # 页面标题
-  features/tasks/
-    model.ts                           # Task 类型、日期/输入校验、不可变 CRUD
-    storage.ts                         # 版本校验、读写、冲突检查
-    store.ts                           # 初始化与保存成功后的状态发布
-    use-tasks.ts                       # React 订阅和浏览器事件
-    task-workspace.tsx                  # 组合组件及用户操作反馈
-    task-form.tsx                      # 标题、备注、日期表单
-    task-list.tsx                      # 分组列表
-    confirmation-dialog.tsx            # 删除/放弃输入的确认框
-tests/unit/
-    tasks.test.ts                      # 模型、持久化及异常测试
-    tasks-ssr.test.ts                   # 无 window 环境下的 SSR 测试
+手动输入 / 点选聊天文件或截图
+          ↓
+保留原文 → 核对课程与分类 → 确认通知候选 → 待办
+          ↓                              ↓
+课程文件夹（通知、资料、来源）       课程 + 期限 + 优先级
+          ↓                              ↓
+可选 AI 总结，保留出处             预览学习计划 → 确认应用
 ```
 
-数据流：表单实际值 → 输入校验 → 任务操作 → 本地存储校验与写入 → 成功后发布新状态 → 列表更新。读写逻辑不依赖页面组件，后续可替换持久化实现。
+来源标签用于说明材料出处，不表示系统已经获得平台访问权限。模型建议也不会直接替代用户确认或本地时间规则。
 
-React `useSyncExternalStore` 使用稳定的服务端“读取中”快照；在客户端订阅后才读 `localStorage`。初始化没有自动写回的 Effect，因此不会把空数组写入并覆盖旧任务。存储键为 `ai-campus-os:tasks:v1`，内容是 `{ schemaVersion: 1, tasks: [...] }`。
+## 功能状态
 
-截止日期以 `YYYY-MM-DD` 日历字符串保存；同日未完成不算逾期，次日起算逾期。只用浏览器本地年月日比较，不将日期转成 UTC 时间戳；创建及修改时间另存 ISO 时间戳。表单提交使用 FormData 获取实际输入，避免原生日期框或自动填充事件时序导致漏存。
+| 模块 | 已有能力 | 条件与边界 |
+| --- | --- | --- |
+| 周课表 | 教学周、课程时段、单双周设置、七日时间网格、课程管理 | 手动录入可离线使用；文字 PDF 导课需要独立私有解析服务 |
+| 任务与计划 | 任务维护、截止时间、剩余估时、优先级；单日/跨日排程预览、冲突与时间缺口反馈 | 先确认再写入；排程不等于保证完成任务，不是系统日历或微信推送 |
+| 通知收件箱 | 粘贴原文、规则分类、重复来源识别、逐项确认、来源保留 | AI 提取为可选服务；未识别的相对日期需要用户核对 |
+| 课程资料 | 本机附件、通知和资料分区、来源筛选、文本摘录与出处核对 | UTF-8 TXT 可本地索引；其他文件不保证自动提取；扫描 PDF 不保证识别 |
+| AI 辅助 | 已有 OCR、归类、计划解释、引用问答/总结、提醒和习惯提议网关 | 需自行部署；用户单次同意后发送所选材料，结果仍需核对 |
+| AI 配置与自检 | 设置页保存云环境 ID 与开关；检查云端身份/配置；确认后用固定文本试连模型 | 保存不等于接通；未配置时保留离线能力，不伪造成功状态 |
+| 学习档案与备份 | Markdown 习惯档案、本地规则、学习记录导入导出；可选手动云快照 | 云快照不是实时同步；原附件/截图需另存，AI 连接配置不随学习备份迁移 |
+| 自动来源接入 | [权限、适配器与风险设计](wechat-native/CHANNELS.md) | **尚未实现**学习通自动采集、固定群聊监听或跨平台后台常驻 |
 
-## 数据边界与故障处理
+## 快速体验
 
-- 仅保存在当前浏览器与站点；清除站点数据、无痕模式退出或浏览器故障可能丢失数据，不应用作唯一备份。
-- 保存成功表示浏览器 setItem 返回成功，不代表已经云备份。写入失败不会先更新列表或清空表单。
-- 数据损坏/未知版本时，先下载原文备份，再人工排查；本轮没有一键清空或自动修复，避免丢弃无法识别的记录。下载内容保持原文，不冒充可直接导入的备份格式。
-- 监听与写前比较可以发现常见标签页冲突；localStorage 的“比较再写入”没有原子性，极端同时写入仍有竞争窗口，不保证事务级并发。
-- 表单切换任务或取消编辑时，有未保存输入会提示；直接刷新、离开页面或关闭浏览器不会保存草稿。请先点击添加任务或保存修改。
-- 当前没有课程关联、首页汇总、用户权限或云同步；删除任务不可撤销，须先确认。
+### 1. 取得 main 上的代码
 
-## 第三方方案与选型
+- **不使用 Git：**打开 [main 分支](https://github.com/Carlson-Xu/ai-campus-os/tree/main)，点击 **Code → Download ZIP**，解压整个仓库。
+- **使用 Git：**
 
-沿用 Next.js 16.4.3、React 19.3.1、Tailwind 4.3.3、TypeScript 6.0.3。新增开发依赖 [Vitest 5.0.5](https://github.com/vitest-dev/vitest)（MIT），已核对 npm 元信息、包内许可证及 Node 兼容性；适配为 `npm test`、Node 环境单元测试和 SSR 测试，不增加产品运行时依赖。
+  ```sh
+  git clone --branch main https://github.com/Carlson-Xu/ai-campus-os.git
+  cd ai-campus-os/wechat-native
+  ```
 
-存储与订阅采用浏览器 localStorage 和 React 自带 [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore)；确认框采用浏览器原生 dialog，无需为当前范围引入数据库、状态管理库或整套 UI 组件库。本轮无第三方代码片段或图片的实质复制；依赖及其许可证由 npm 包与锁文件管理。
+安装并登录[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)，选择 **小程序 → 导入项目**。目录选 **`wechat-native`**，这一层直接包含 `project.config.json`、`miniprogram` 和 `cloudfunctions`。不要选仓库根目录，也不要选内部 `miniprogram`。
 
-Next.js 配套 import 插件暂不兼容 ESLint 10，仍使用 ESLint 9.39.5（npm 有停止支持提示），后续随插件兼容情况升级。新增依赖安装时 npm 审计报告 0 个已知漏洞，该结果仅反映当次检查。
+使用自己有权限的 AppID；仓库中的 `touristappid` 只是占位符。没有真实 AppID 时，使用工具提供的游客/测试入口，仅验收其支持的模拟器能力。扫码预览、聊天文件选择与云开发可能需要真实身份和额外权限。
 
-## 开发记录与路线
+点击 **编译**，应进入“今日安排”，底部显示“今日安排 / 待办 / 课程”。**运行小程序无需启动网页服务器，也无需先安装根目录 npm 依赖。** 默认空白数据正常，不会自动填入虚构课程。
 
-- 本轮依据：[Issue #3](https://github.com/Carlson-Xu/ai-campus-os/issues/3)。
-- 验证基线：`feature/m0-task-management` 分支，起点 `9052ddc`，开始时与远程 main 一致、工作区干净。
-- 设计与调试过程见 [LEARNING_LOG.md](./LEARNING_LOG.md)，变化见 [CHANGELOG.md](./CHANGELOG.md)。
-- 后续按单个 Issue 推进课程表、首页联动等功能；整个 M0 验收后再考虑 `v0.1.0`。
-- 代码、测试和文档由 Codex 辅助完成；许鑫负责产品要求与人工验收，个人独立练习另行记录。
-- 不提交真实群消息、凭据或个人隐私。本轮未执行 Git Commit、Push、Merge 或 Release。
+### 2. 用脱敏样例走通主流程
+
+1. 在 **课程 → 管理** 设置第一教学周周一，添加一门测试课程。
+2. 在 **待办** 新建一项任务，设置截止时间、估时和课程；尝试编辑、完成与恢复。
+3. 从 **待办 → 导入通知 / 待确认** 粘贴测试通知，核对原文、课程和日期后确认候选，检查正式任务及其来源。
+4. 打开 **今日安排**，选择任务优先级并生成方案，核对课程和空闲时间后再确认。
+5. 打开对应 **课程文件夹**，查看通知/资料分区与来源筛选。重启后检查记录；有真实材料时先备份，不要直接清除数据。
+
+完整步骤见[模拟器与真机测试手册](wechat-native/docs/TESTING.md)；本轮范围见[课程工作台说明](wechat-native/docs/COURSE_WORKBENCH.md)。
+
+## 配置 AI 连接
+
+**没有云环境或 API Key 时，可以先使用离线功能；不需要为了打开项目购买服务。**
+
+1. 准备有权限的真实小程序 AppID、对应微信云开发环境和兼容 Chat Completions 的模型服务。
+2. 按[部署手册](wechat-native/cloudfunctions/campusAgent/README.md)部署完整 `campusAgent`，创建仅服务端可读写的额度集合；通知提取另需 `campusAI`。按[环境变量模板](wechat-native/deployment/campus-agent.env.example)在**云函数服务端**配置：
+
+   | 变量 | 含义 |
+   | --- | --- |
+   | `CAMPUS_AI_APPID` | 允许调用的真实小程序 AppID |
+   | `CAMPUS_AI_ENABLED` | 服务端开关，配置完成后设为 `1` |
+   | `OPENAI_BASE_URL` | 供应商 HTTPS API 根路径，代码追加 `/chat/completions` |
+   | `OPENAI_API_KEY` | 服务端密钥，不写进客户端、Git 或聊天 |
+   | `OPENAI_MODEL` | 供应商支持的模型 ID；OCR 另要求视觉输入能力 |
+
+3. 在 **今日安排 → 设置 → AI 连接与自检** 填云环境 ID，保存。可先关闭 AI 入口做“云端配置自检”；开启后须再保存才能试连模型。
+4. 点击 **云端配置自检**：只验证调用身份和模型配置格式，**不调用模型、不扣模型额度，也不证明数据库和供应商可用**。
+5. 点击 **模型试连** 并确认：只发送固定测试文本，不发送课程/任务/通知/资料；会占用一次额度，可能产生供应商费用。通过才显示本次模型试连成功，不代表 OCR 等全部能力都已验收。
+
+完整设置、错误定位、接口示例与验证边界见 **[AI 连接指南](wechat-native/docs/AI_CONNECTION.md)**。本机只保存云环境 ID 和开关，地址、模型与密钥均在服务端；换兼容模型通常只需调整云函数变量。当前工程使用 `wx-server-sdk` 事件云函数，其他云函数产品/运行时需单独验证适配。
+
+## 技术结构
+
+小程序页面处理展示和确认，`core` 承担数据与规则；模型通过可选云网关访问，不直接从客户端请求供应商。
+
+```text
+ai-campus-os/
+├─ wechat-native/                 # 当前主客户端
+│  ├─ miniprogram/
+│  │  ├─ pages/                   # 原生页面与导航
+│  │  ├─ core/                    # 任务、课表、排程、引用、存储、AI 连接
+│  │  └─ config.js                # 无密钥的默认配置
+│  ├─ cloudfunctions/             # 可选 AI 网关与手动云备份
+│  ├─ services/pdf-import/        # 可选私有文字 PDF 解析器
+│  ├─ tests/                      # Node 原生测试与传输替身
+│  └─ docs/                       # 导入、接入、课程工作台与测试指南
+├─ src/                          # 保留的 Next.js 网页客户端
+├─ tests/unit/                   # 网页 Vitest 测试
+├─ AI_Campus_OS_Blueprint_v1.md   # 初始开发蓝图，历史阶段以版本记录为准
+├─ CHANGELOG.md
+└─ LEARNING_LOG.md
+```
+
+默认记录与文件存放在当前小程序的本机空间。可选请求遵循“选择材料 → 说明范围 → 同意 → 请求 → 校验 → 用户确认”，模型不能直接写入课程或任务。架构细节见[模块说明](wechat-native/docs/ARCHITECTURE.md)与[接口契约](wechat-native/CAMPUS_AGENT.md)。
+
+## 开发与测试
+
+开发测试使用 Node.js 22.12+（22.x）或兼容 Node 24。以下命令在仓库根目录运行；PowerShell 如限制脚本执行，可用 `npm.cmd`。
+
+```sh
+npm ci
+npm run test:native
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+`test:native` 运行小程序的 Node 测试；`npm test` 只运行网页 Vitest 测试。原生模板另有[官方编译器校验脚本](wechat-native/tools/compile-templates.cjs)。实际执行结果和未测项目集中记录在[验收记录](wechat-native/VERIFICATION.md)，不把本地替身测试写成真实云端连接成功。
+
+早期网页仍可单独启动：`npm run dev`，打开 `http://localhost:3000`。它包含浏览器本地课表、任务和首页汇总；**这个地址不会显示微信原生界面**。网页数据保存在对应浏览器/域名/端口，详见[网页模块说明](docs/local-workbench.md)。
+
+## 当前限制与隐私
+
+- 尚未完成本轮微信开发者工具视觉验收、安卓/iPhone 真机与真实模型联调；没有公共体验码，不宣称上线。
+- 未接入真实学习通和群聊自动跟踪；来源名称、规则分类和本地演示通知不代表已获得平台连接。
+- 本机数据没有自动跨设备同步；清除应用空间、卸载或设备故障可能丢失记录。学习记录 JSON 是明文，原始附件须单独保存。
+- AI 输出可能错误。引用校验仅证明引文存在，不能保证总结、分类和建议正确；不要用唯一一份真实资料做测试。
+- 现有网页依赖审计仍有 8 项中危、0 项高危/严重报告，详情见[验收记录](wechat-native/VERIFICATION.md)；本轮没有以功能改动掩盖或绕过依赖检查。
+
+## 继续阅读与参与
+
+- **使用与验收：**[小程序介绍](wechat-native/README.md) · [测试手册](wechat-native/docs/TESTING.md) · [学习档案与排程](wechat-native/PERSONAL_ASSISTANT.md)
+- **部署与接入：**[AI 连接](wechat-native/docs/AI_CONNECTION.md) · [模型网关](wechat-native/cloudfunctions/campusAgent/README.md) · [外部来源规划](wechat-native/CHANNELS.md) · [后续清单](wechat-native/HANDOFF.md)
+- **开发记录：**[CHANGELOG](CHANGELOG.md) · [学习日志](LEARNING_LOG.md) · [贡献指南](wechat-native/CONTRIBUTING.md) · [安全说明](wechat-native/SECURITY.md)
+
+问题与建议请附脱敏复现步骤提交到 [GitHub Issues](https://github.com/Carlson-Xu/ai-campus-os/issues)。不要公开真实通知、群聊天、API Key、OPENID 或私人学习档案。
+
+项目由软件工程学生许鑫提出需求并参与学习，Codex 辅助完成实现、调试和文档；学习日志区分辅助产出与个人独立练习。周课表交互参考 [WakeUpSchedule](https://github.com/YZune/WakeUpSchedule) 和[界面指南](https://www.wakeup.fun/doc/main_interface.html)，使用本仓库独立实现，未复制其代码、图标或素材。沿用微信官方 SDK 与 Node 原生能力，本轮未增加产品运行时依赖。
+
+仓库公开不等于授予开源许可：项目自身许可证尚未单独声明；第三方依赖依照各自许可证使用。文档编排参考 [Home Assistant](https://github.com/home-assistant/core) 与 [Immich Quick Start](https://docs.immich.app/overview/quick-start/) 的分层入口，未复制其代码或视觉素材。

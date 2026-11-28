@@ -3,8 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "AI Campus OS", template: "%s · AI Campus OS" },
-  description:
-    "把大学学习事务整理得更清晰。M0 本地演示版，仅提供页面与导航预览。",
+  description: "大学生个人学习工作台。支持本地任务管理，课程表为布局预览。",
 };
 
 export default function RootLayout({

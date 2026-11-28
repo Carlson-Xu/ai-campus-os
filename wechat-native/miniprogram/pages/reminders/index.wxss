@@ -1,0 +1,1 @@
+.actions{display:flex;flex-wrap:wrap;gap:14rpx;margin:16rpx 0}.actions button{flex:1;margin:0}.quote{display:block;white-space:pre-wrap;word-break:break-all;border-left:5rpx solid #387963;padding-left:16rpx}.label,.row{margin-top:18rpx}.row{border-top:1rpx solid #e3ebe7;padding:14rpx 0;word-break:break-all}.feedback{position:sticky;bottom:20rpx;background:#fff2eb;padding:14rpx}

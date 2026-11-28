@@ -6,6 +6,7 @@ import { TaskList } from "./task-list";
 import { useTasks } from "./use-tasks";
 import { ConfirmationDialog } from "./confirmation-dialog";
 import type { Task, TaskInput } from "./model";
+import { ListTodo, Plus } from "lucide-react";
 
 export function TaskWorkspace() {
   const { phase, tasks, raw, error, execute, reload } = useTasks();
@@ -117,9 +118,11 @@ export function TaskWorkspace() {
   return (
     <>
       <div className="task-summary">
-        <span className="task-summary-dot" aria-hidden="true" />
-        <span>本地任务空间</span>
-        <span className="ml-auto">
+        <span>
+          <span className="status-dot" aria-hidden="true" />
+          本地任务
+        </span>
+        <span>
           {phase === "blocked"
             ? "等待恢复读取"
             : `${tasks.length - completed} 项待完成 · ${completed} 项已完成`}
@@ -162,14 +165,18 @@ export function TaskWorkspace() {
         <section className="panel min-w-0" aria-labelledby="tasks-title">
           <div className="section-heading">
             <div>
-              <h2 id="tasks-title">我的学习任务</h2>
-              <p className="mt-2 text-xs text-slate-500">
-                把下一步写下来，按自己的节奏完成。
-              </p>
+              <h2 id="tasks-title" className="section-title-with-icon">
+                <ListTodo size={18} aria-hidden="true" />
+                全部任务 <span className="count-badge">{tasks.length}</span>
+              </h2>
             </div>
-            <span className="subtle-tag">
-              {phase === "blocked" ? "读取受阻" : `共 ${tasks.length} 项`}
-            </span>
+            <a
+              className="task-secondary-button editor-jump"
+              href="#task-editor"
+            >
+              <Plus size={16} aria-hidden="true" />
+              {editing ? "继续编辑" : "新增任务"}
+            </a>
           </div>
           {phase === "blocked" && tasks.length === 0 ? (
             <div className="empty-state py-16">
@@ -186,7 +193,7 @@ export function TaskWorkspace() {
             />
           )}
         </section>
-        <div ref={editorRef} className="task-editor">
+        <div ref={editorRef} id="task-editor" className="task-editor">
           <TaskForm
             key={formKey}
             task={editing}

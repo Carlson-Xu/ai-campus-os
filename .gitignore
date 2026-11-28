@@ -147,3 +147,7 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Local worktrees and WeChat developer-tool preferences
+.worktrees/
+wechat-native/project.private.config.json

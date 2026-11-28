@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CalendarDays, House, ListTodo } from "lucide-react";
 
 const navigation = [
-  { href: "/dashboard", label: "首页", symbol: "◈", description: "学习概览" },
-  { href: "/timetable", label: "课程表", symbol: "▦", description: "一周安排" },
-  { href: "/tasks", label: "任务管理", symbol: "☷", description: "学习待办" },
+  { href: "/dashboard", label: "首页", icon: House },
+  { href: "/timetable", label: "课程表", icon: CalendarDays },
+  { href: "/tasks", label: "任务管理", icon: ListTodo },
 ];
 
 export function Navigation({ mobile = false }: { mobile?: boolean }) {
@@ -26,13 +27,8 @@ export function Navigation({ mobile = false }: { mobile?: boolean }) {
             aria-current={active ? "page" : undefined}
             className={`nav-link ${active ? "nav-link-active" : ""}`}
           >
-            <span aria-hidden="true" className="nav-symbol">
-              {item.symbol}
-            </span>
-            <span>
-              {item.label}
-              <span className="nav-description">{item.description}</span>
-            </span>
+            <item.icon size={18} aria-hidden="true" />
+            <span>{item.label}</span>
           </Link>
         );
       })}

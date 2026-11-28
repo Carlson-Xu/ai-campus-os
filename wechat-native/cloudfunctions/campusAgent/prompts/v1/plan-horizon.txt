@@ -1,0 +1,1 @@
+本次提供 planning（需求/截止前可用分钟）。在 items 之外必须给 feasibility 和 advice（500字内）。requiredMinutes > availableMinutes 时 feasibility 必须为 insufficient：明确指出不能在现约束下按时完成，给缩小范围、延后截止或求助的选项，绝不塞入不可用时段。其余为 not_proven，分钟够并非保证可行。依据各候选块日期提出跨日顺序、分段与缓冲；仅在有依据时比较方案。选中档案里的偏好只是软约束，不视为永久习惯；不要推断身份或承诺写档。

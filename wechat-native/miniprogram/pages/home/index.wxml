@@ -1,0 +1,18 @@
+<view class="screen">
+  <view class="hero header"><view><text class="kicker">CAMPUS OS</text><text class="title">今日安排</text><text class="sub">{{dateLabel}}</text></view><button class="ghost compact" size="mini" data-page="settings" bindtap="open">设置</button></view>
+  <view wx:if="{{error}}" class="error">{{error}}<button class="ghost" bindtap="refresh">重新读取</button></view>
+  <block wx:elif="{{ready}}">
+    <view class="arrange card"><view class="heading">今天先做什么？</view><view class="muted">结合真实课表、待办截止时间和你选择的优先级，生成可确认的计划。</view><button class="btn" data-page="adaptive" bindtap="open">选择优先级并排程</button><button class="link" data-page="planner" bindtap="open">管理手动安排 ›</button></view>
+    <view class="card"><view class="head"><text class="heading">今日时间线</text><button class="link" data-page="tasks" bindtap="open">{{openCount}} 项待办 ›</button></view>
+      <view wx:for="{{timeline}}" wx:key="key" class="entry {{item.tone}}">
+        <view class="clock">{{item.time}}<text wx:if="{{item.end}}">{{item.end}}</text></view>
+        <view class="grow"><view class="label-row"><text class="badge">{{item.label}}</text><text wx:if="{{item.status}}" class="muted">{{item.status}}</text></view><text class="strong">{{item.title}}</text><text wx:if="{{item.meta}}" class="muted block">{{item.meta}}</text></view>
+        <button wx:if="{{item.tone==='course'}}" class="link compact" data-id="{{item.courseId}}" bindtap="course">档案 ›</button>
+        <button wx:if="{{item.tone==='deadline'}}" class="link compact" bindtap="task">待办 ›</button>
+      </view>
+      <view wx:if="{{!timeline.length}}" class="blank">今天还没有课程、已确认的安排或到期任务。</view>
+      <button wx:if="{{!hasTerm}}" class="link" data-page="courses" bindtap="open">去课程页设置学期 ›</button>
+    </view>
+    <view wx:if="{{notify && reminders.length}}" class="card"><view class="head"><text class="heading">到期提醒</text><button class="link" data-page="reminders" bindtap="open">查看 ›</button></view><view wx:for="{{reminders}}" wx:key="id" class="line"><text class="strong">{{item.title}}</text><text class="muted block">{{item.date}} {{item.time}} · {{item.page}}</text></view></view>
+  </block>
+</view>

@@ -1,0 +1,1 @@
+按 purpose 分类：archive 归档通知，task 分析任务与可行步骤。返回 {"category":"task|course|material|notice|other","title":"100字以内","summary":"600字以内","priority":"high|medium|low","steps":["每项200字以内，最多8项"]}。枚举仅选一项，不造截止日期。

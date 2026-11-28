@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { Check, Plus } from "lucide-react";
 import {
   localToday,
   NOTES_LIMIT,
@@ -66,10 +67,7 @@ export function TaskForm({
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">一步一步，付诸行动</p>
-          <h2 id="task-form-title" className="mt-2">
-            {task ? "编辑任务" : "新增任务"}
-          </h2>
+          <h2 id="task-form-title">{task ? "编辑任务" : "新增任务"}</h2>
         </div>
         <span className="subtle-tag">{task ? "正在编辑" : "手动录入"}</span>
       </div>
@@ -77,7 +75,7 @@ export function TaskForm({
         <fieldset disabled={disabled} className="min-w-0 space-y-5">
           <div>
             <label htmlFor="task-title">
-              任务标题 <span className="text-teal-700">*</span>
+              任务标题 <span className="required-mark">*</span>
             </label>
             <input
               id="task-title"
@@ -162,7 +160,12 @@ export function TaskForm({
           </div>
           <div className="flex flex-wrap gap-3">
             <button className="task-primary-button" type="submit">
-              {task ? "保存修改" : "添加任务"} <span aria-hidden="true">↗</span>
+              {task ? (
+                <Check size={16} aria-hidden="true" />
+              ) : (
+                <Plus size={16} aria-hidden="true" />
+              )}
+              {task ? "保存修改" : "添加任务"}
             </button>
             {task && (
               <button

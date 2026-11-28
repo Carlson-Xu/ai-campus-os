@@ -1,0 +1,1 @@
+.material{padding:24rpx 0;border-bottom:1rpx solid #dce6e1}.material:last-child{border:0}.file-name{font-weight:600;word-break:break-all}.actions{display:flex;gap:16rpx;margin-top:14rpx}.actions button,.row button{margin:0}.btn{margin:20rpx 0}.empty{padding:28rpx 0}.error{word-break:break-all}

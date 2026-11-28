@@ -55,7 +55,7 @@ export function ConfirmationDialog({
         </button>
         <button
           type="button"
-          className="task-primary-button"
+          className="task-danger-button"
           onClick={onConfirm}
         >
           {confirmLabel}

@@ -1,0 +1,24 @@
+<view class="screen">
+  <view class="hero"><text class="kicker">TASKS / 任务</text><view class="title">待办任务</view><view class="sub">重要通知确认后进入待办，原文仍留在课程文件夹。</view></view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{editing}}" class="card">
+    <view class="section">{{editId ? '编辑任务' : '新建任务'}}</view>
+    <view class="label">任务标题</view><input class="field" maxlength="-1" data-key="title" value="{{form.title}}" bindinput="field" placeholder="如：提交课程报告" />
+    <view class="label">截止时间 · 可留空</view><view class="actions"><picker mode="date" start="1900-01-01" end="2199-12-31" value="{{form.date}}" data-key="date" bindchange="field"><view class="chip">{{form.date || '选择日期'}}</view></picker><picker mode="time" value="{{form.time}}" data-key="time" bindchange="field"><view class="chip">{{form.time || '选择时间'}}</view></picker><button size="mini" class="ghost" bindtap="clearDue">清除</button></view>
+    <view class="label">关联课程</view><picker range="{{courseNames}}" bindchange="course"><view class="field">{{courseName}} ▾</view></picker>
+    <view class="label">优先级</view><picker range="{{priorityLabels}}" bindchange="priority"><view class="field">{{priorityLabel}} ▾</view></picker>
+    <view class="label">预计耗时（分钟）</view><input class="field" type="number" data-key="minutes" value="{{form.minutes}}" bindinput="field" placeholder="未估算可留空" />
+    <view class="label">备注</view><textarea class="field memo" maxlength="-1" data-key="notes" value="{{form.notes}}" bindinput="field" placeholder="补充说明（可选）" />
+    <view class="actions"><button class="btn" bindtap="save">保存任务</button><button class="ghost" bindtap="close">取消</button></view>
+  </view>
+  <block wx:else>
+    <view class="actions"><button class="btn new" bindtap="open">＋ 新建待办</button><navigator class="ghost" url="/pages/inbox/index">导入通知 / 待确认</navigator></view>
+    <view class="actions filters"><view wx:for="{{filters}}" wx:key="key" data-key="{{item.key}}" bindtap="setStatus" class="chip {{status === item.key ? 'chosen' : ''}}">{{item.name}}</view><picker range="{{filterNames}}" bindchange="filter"><view class="chip">{{filterName}} ▾</view></picker></view>
+    <button wx:if="{{canUndo}}" class="ghost" bindtap="undo">撤销最近一次删除</button>
+    <view wx:if="{{!tasks.length}}" class="card muted">此筛选下没有任务。</view>
+    <view class="card" wx:for="{{tasks}}" wx:key="id">
+      <view class="label {{item.done ? 'finished' : ''}}">{{item.title}}</view><view class="muted">{{item.courseName}} · {{item.priorityName}}优先级 · {{item.minutes ? item.minutes + ' 分钟' : '未估时'}}</view><view class="muted">截止：{{item.dueText || '未指定'}}</view><view wx:if="{{item.notes}}" class="note">{{item.notes}}</view>
+      <view class="actions"><button size="mini" class="ghost" data-id="{{item.id}}" bindtap="toggle">{{item.done ? '恢复待办' : '标为完成'}}</button><button size="mini" class="ghost" data-id="{{item.id}}" bindtap="open">编辑</button><button wx:if="{{item.sourceId}}" size="mini" class="ghost" data-id="{{item.sourceId}}" bindtap="source">查看原文</button><button size="mini" class="ghost" data-id="{{item.id}}" bindtap="remove">删除</button></view>
+    </view>
+  </block>
+</view>
