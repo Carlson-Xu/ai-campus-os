@@ -14,11 +14,11 @@
 
 安装[微信开发者工具稳定版](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)并扫码登录，然后任选一种方式取得工程：
 
-- **不装 Git：**打开[小程序分支](https://github.com/Carlson-Xu/ai-campus-os/tree/feature/wechat-native-assistant)，选 **Code → Download ZIP**。解压后找到 `wechat-native`。
+- **不装 Git：**打开[小程序分支](https://github.com/Carlson-Xu/ai-campus-os/tree/feature/course-workbench)，选 **Code → Download ZIP**。解压后找到 `wechat-native`。
 - **用 Git：**
 
   ```sh
-  git clone --branch feature/wechat-native-assistant --single-branch https://github.com/Carlson-Xu/ai-campus-os.git
+  git clone --branch feature/course-workbench --single-branch https://github.com/Carlson-Xu/ai-campus-os.git
   cd ai-campus-os/wechat-native
   ```
 

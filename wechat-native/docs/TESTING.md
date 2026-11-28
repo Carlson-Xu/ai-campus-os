@@ -4,13 +4,13 @@
 
 ## 1. 从 GitHub 导入微信开发者工具
 
-1. **选对分支。** 打开 [GitHub 仓库的 `feature/wechat-native-assistant` 分支](https://github.com/Carlson-Xu/ai-campus-os/tree/feature/wechat-native-assistant)，确认分支按钮显示 `feature/wechat-native-assistant`、文件列表有 `wechat-native`。记录测试所用的提交 SHA；如果 GitHub 上看不到这个分支或没有权限，请向维护者索取正确分支的 ZIP 或对应检出目录，不要用默认分支替代。
+1. **选对分支。** 打开 [GitHub 仓库的 `feature/course-workbench` 分支](https://github.com/Carlson-Xu/ai-campus-os/tree/feature/course-workbench)，确认分支按钮显示 `feature/course-workbench`、文件列表有 `wechat-native`。记录测试所用的提交 SHA；如果 GitHub 上看不到这个分支或没有权限，请向维护者索取正确分支的 ZIP 或对应检出目录，不要用默认分支替代。
 2. **选择一种取源码的方式。**
    - **ZIP：** 在目标分支页面点 `Code → Download ZIP`。解压整个 ZIP 后，从解压所得的仓库目录进入 `wechat-native/`。ZIP 是下载时的分支快照；后来更新时重新下载并解压，不要直接导入压缩包。
    - **Git：** 对有权限的 GitHub 仓库，可在打算放置仓库的父目录执行以下命令；若已有本地副本，先确认工作区无待保存改动，再切换到目标分支。已有正确源码或 ZIP 时不必联网执行这些命令。
 
      ```sh
-     git clone --branch feature/wechat-native-assistant --single-branch https://github.com/Carlson-Xu/ai-campus-os.git
+     git clone --branch feature/course-workbench --single-branch https://github.com/Carlson-Xu/ai-campus-os.git
      cd ai-campus-os/wechat-native
      ```
 3. **导入小程序目录。** 安装并打开[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)，按工具提示登录，选择「小程序 → 导入项目」（工具版本不同，字样和位置可能略有差异）。项目目录选 `wechat-native/`，这一层直接包含 [`project.config.json`](<../project.config.json>)、`miniprogram/`、`cloudfunctions/`。不要选外层仓库，也不要选内层 `miniprogram/`。编译类型是小程序；无需为离线验收启用或部署云开发。
